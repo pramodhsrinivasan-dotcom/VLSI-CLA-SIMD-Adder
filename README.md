@@ -2,7 +2,7 @@
 
 Course project for VLSI Design (IIIT Hyderabad, Monsoon 2026). It covers a registered 4-bit carry look-ahead adder in 180 nm CMOS, from schematic and sizing to layout and post-layout timing and power. It also has an 8-bit adder that can split into two 4-bit lanes, and both designs in Verilog, run on a Spartan-7 FPGA.
 
-Full report: [Report/VLSI_Final_Report.pdf](Report/VLSI_Final_Report.pdf)
+Full report: [Report/VLSI_Final_Report.pdf](Report/VLSI_Final_Report_CLA.pdf)
 
 ## Main results (post-layout, 1.8 V)
 
