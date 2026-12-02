@@ -1,0 +1,25 @@
+[*] GTKWave save file for tb_wave_all.vcd
+[dumpfile] "tb_wave_all.vcd"
+[size] 1600 760
+[pos] -1 -1
+[sst_width] 1
+[signals_width] 200
+[sst_expanded] 0
+[sst_vpaned_height] 200
+@28
+tb_wave_all.clk
+@24
+tb_wave_all.a[3:0]
+tb_wave_all.b[3:0]
+@28
+tb_wave_all.cin
+@24
+tb_wave_all.test
+@200
+-Result {cout, sum}, 2 clock edges later
+@24
+tb_wave_all.result[4:0]
+tb_wave_all.expected[4:0]
+tb_wave_all.errors
+[pattern_trace] 1
+[pattern_trace] 0

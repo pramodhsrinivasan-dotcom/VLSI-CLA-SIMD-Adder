@@ -1,0 +1,7 @@
+﻿Test 1  4-bit CLA (behavioural + gate-level): 512 inputs, errors = 0
+Test 2  registered 4-bit CLA (2-cycle latency): 512 results checked, total errors = 0
+Test 3  SIMD 8-bit adder, both modes (behavioural + gate-level): 262144 inputs
+------------------------------------------------------------
+TOTAL checks = 263168, errors = 0
+ALL TESTS PASSED
+tb_selfcheck.v:118: $finish called at 267794000 (1ps)

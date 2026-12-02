@@ -1,0 +1,48 @@
+* D Flip-Flop (TSPC)
+.include ../../../Tech_Files/TSMC_180nm.txt
+
+.param SUPPLY=1.8
+.param LAMBDA=0.09u
+.global vdd gnd
+
+Vdd vdd gnd 'SUPPLY'
+
+.subckt dff d clk q
+* stage 1
+Mp1 n1 d vdd vdd CMOSP W={16*LAMBDA} L={2*LAMBDA}
+Mp2 x clk n1 vdd CMOSP W={16*LAMBDA} L={2*LAMBDA}
+Mn1 x d gnd gnd CMOSN W={8*LAMBDA} L={2*LAMBDA}
+
+* stage 2
+Mp3 y clk vdd vdd CMOSP W={12*LAMBDA} L={2*LAMBDA}
+Mn2 y clk n2 gnd CMOSN W={16*LAMBDA} L={2*LAMBDA}
+Mn3 n2 x gnd gnd CMOSN W={16*LAMBDA} L={2*LAMBDA}
+
+* stage 3
+Mp4 q_bar y vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn4 q_bar clk n3 gnd CMOSN W={16*LAMBDA} L={2*LAMBDA}
+Mn5 n3 y gnd gnd CMOSN W={16*LAMBDA} L={2*LAMBDA}
+
+* output inverter
+Mp5 q q_bar vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn6 q q_bar gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
+.ends dff
+
+.subckt inv in out
+Mp out in vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn out in gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
+.ends inv
+
+Vclk clk gnd PULSE(0 'SUPPLY' 2n 50p 50p 1.95n 4n)
+Vd d gnd PWL(0n 0 1n 0 1.05n 'SUPPLY' 4n 'SUPPLY' 4.05n 0 12n 0 12.05n 'SUPPLY' 18n 'SUPPLY')
+
+Xdff d clk q dff
+Xload q q_out inv
+
+.ic v(Xdff.q_bar)=1.8 v(q)=0
+.tran 2p 16n
+.meas tran tcq_lh TRIG v(clk) VAL=0.9 RISE=1 TARG v(q) VAL=0.9 RISE=1
+.meas tran tcq_hl TRIG v(clk) VAL=0.9 RISE=2 TARG v(q) VAL=0.9 FALL=1
+.meas tran glitch MAX v(q) FROM=10n TO=11.8n
+.meas tran qbmin MIN v(xdff.q_bar) FROM=10n TO=11.8n
+.end

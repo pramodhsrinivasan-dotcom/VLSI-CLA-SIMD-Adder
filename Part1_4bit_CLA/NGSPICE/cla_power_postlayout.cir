@@ -1,0 +1,31 @@
+* POST-LAYOUT power and PDP of the registered 4-bit CLA (MAGIC-extracted cla_full) at post-layout fmax
+* fmax found by per-cycle check on the extracted netlist: correct at Tclk = 0.73 ns, fails at 0.72 ns
+* Stimulus: A=1111, B=0000, C0 toggles every cycle -> S toggles 1111/0000 and C4 toggles every cycle (worst path, max activity)
+.include ../../Tech_Files/TSMC_180nm.txt
+.include ../MAGIC/extracted/cla_full_ngspice.sp
+.param SUPPLY=1.8
+Vdd vdd 0 'SUPPLY'
+Vclk clk 0 PULSE(0 'SUPPLY' 0.2n 20p 20p 0.345n 0.73n)
+Va0 a0_in 0 'SUPPLY'
+Va1 a1_in 0 'SUPPLY'
+Va2 a2_in 0 'SUPPLY'
+Va3 a3_in 0 'SUPPLY'
+Vb0 b0_in 0 0
+Vb1 b1_in 0 0
+Vb2 b2_in 0 0
+Vb3 b3_in 0 0
+Vc0 c0_in 0 PULSE(0 'SUPPLY' 0.1n 20p 20p 0.71n 1.46n)
+.tran 2p 8.5n
+* 10 full clock cycles after the first edge: 0.93 ns -> 8.23 ns
+.meas tran i_avg AVG i(Vdd) FROM=0.93n TO=8.23n
+.meas tran p_avg AVG par('-v(vdd)*i(Vdd)') FROM=0.93n TO=8.23n
+.meas tran sum3_min MIN v(sum3) FROM=1.5n TO=8.23n
+.meas tran sum3_max MAX v(sum3) FROM=1.5n TO=8.23n
+.meas tran cout_min MIN v(cout) FROM=1.5n TO=8.23n
+.meas tran cout_max MAX v(cout) FROM=1.5n TO=8.23n
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part11-PostLayout-Power"
+plot v(clk) v(sum0)+2.5 v(sum3)+5.0 v(cout)+7.5
+.endc
+.end

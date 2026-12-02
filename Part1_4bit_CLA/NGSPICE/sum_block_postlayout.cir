@@ -1,0 +1,30 @@
+* POST-LAYOUT sum block (extracted sum_block): same stimulus as sum_block.cir on bit 0, inverter load on s0
+.include ../../Tech_Files/TSMC_180nm.txt
+.include ../MAGIC/extracted/sum_block_ngspice.sp
+.param SUPPLY=1.8
+Vdd vdd 0 'SUPPLY'
+.param LAMBDA=0.09u
+* sizes in lambda units because the extracted netlist sets .option scale=0.09u
+.subckt inv_load in out
+Mp out in vdd vdd CMOSP W=20 L=2
+Mn out in 0 0 CMOSN W=10 L=2
+.ends inv_load
+Vp0 p0 gnd PULSE(0 'SUPPLY' 4n 50p 50p 3.95n 8n)
+Vc0 c0 gnd PULSE(0 'SUPPLY' 2n 50p 50p 1.95n 4n)
+Vp1 p1 gnd 0
+Vp2 p2 gnd 0
+Vp3 p3 gnd 0
+Vc1 c1 gnd 0
+Vc2 c2 gnd 0
+Vc3 c3 gnd 0
+Xload s0 s_load inv_load
+.tran 5p 10n
+.meas tran t_pd_s_lh TRIG v(c0) VAL=0.9 RISE=1 TARG v(s0) VAL=0.9 RISE=1
+.meas tran t_pd_s_hl TRIG v(c0) VAL=0.9 RISE=2 TARG v(s0) VAL=0.9 FALL=1
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part5-Sum-PostLayout"
+plot v(p0) v(c0)+2.5 v(s0)+5.0
+.endc
+.end
+

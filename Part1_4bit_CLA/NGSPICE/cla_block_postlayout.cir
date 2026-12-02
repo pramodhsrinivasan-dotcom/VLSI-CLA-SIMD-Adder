@@ -1,0 +1,25 @@
+* POST-LAYOUT carry block (extracted cla_block): same stimulus as cla_block.cir
+.include ../../Tech_Files/TSMC_180nm.txt
+.include ../MAGIC/extracted/cla_block_ngspice.sp
+.param SUPPLY=1.8
+Vdd vdd 0 'SUPPLY'
+Vp0 p0 gnd PWL(0n 'SUPPLY' 4n 'SUPPLY' 4.05n 0 10n 0)
+Vp1 p1 gnd PWL(0n 'SUPPLY' 4n 'SUPPLY' 4.05n 0 10n 0)
+Vp2 p2 gnd PWL(0n 'SUPPLY' 4n 'SUPPLY' 4.05n 0 10n 0)
+Vp3 p3 gnd PWL(0n 'SUPPLY' 4n 'SUPPLY' 4.05n 0 10n 0)
+Vg0 g0 gnd PWL(0n 0 5n 0 5.05n 'SUPPLY' 6n 'SUPPLY' 6.05n 0 10n 0)
+Vg1 g1 gnd PWL(0n 0 6n 0 6.05n 'SUPPLY' 7n 'SUPPLY' 7.05n 0 10n 0)
+Vg2 g2 gnd PWL(0n 0 7n 0 7.05n 'SUPPLY' 8n 'SUPPLY' 8.05n 0 10n 0)
+Vg3 g3 gnd PWL(0n 0 8n 0 8.05n 'SUPPLY' 9n 'SUPPLY' 9.05n 0 10n 0)
+Vc0 c0 gnd PWL(0n 0 1n 0 1.05n 'SUPPLY' 3n 'SUPPLY' 3.05n 0 10n 0)
+.tran 5p 10n
+.meas tran t_pd_c1_lh TRIG v(c0) VAL=0.9 RISE=1 TARG v(c1) VAL=0.9 RISE=1
+.meas tran t_pd_c2_lh TRIG v(c0) VAL=0.9 RISE=1 TARG v(c2) VAL=0.9 RISE=1
+.meas tran t_pd_c3_lh TRIG v(c0) VAL=0.9 RISE=1 TARG v(c3) VAL=0.9 RISE=1
+.meas tran t_pd_c4_lh TRIG v(c0) VAL=0.9 RISE=1 TARG v(c4) VAL=0.9 RISE=1
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part5-CLA-PostLayout"
+plot v(c0) v(c1)+2.5 v(c2)+5.0 v(c3)+7.5 v(c4)+10.0
+.endc
+.end

@@ -1,0 +1,129 @@
+magic
+tech scmos
+timestamp 1763000000
+<< metal1 >>
+rect -24 0 -14 112
+rect 774 0 784 112
+rect -24 0 0 4
+rect 760 108 784 112
+<< metal2 >>
+rect 8 55 13 79
+rect 137 63 142 79
+rect 34 17 39 31
+rect 147 63 152 79
+rect 56 64 61 69
+rect 182 30 187 35
+rect 198 55 203 79
+rect 327 63 332 79
+rect 224 17 229 31
+rect 337 63 342 79
+rect 246 64 251 69
+rect 372 30 377 35
+rect 388 55 393 79
+rect 517 63 522 79
+rect 414 17 419 31
+rect 527 63 532 79
+rect 436 64 441 69
+rect 562 30 567 35
+rect 578 55 583 79
+rect 707 63 712 79
+rect 604 17 609 31
+rect 717 63 722 79
+rect 626 64 631 69
+rect 752 30 757 35
+<< m3contact >>
+rect 8 74 13 79
+rect 137 74 142 79
+rect 34 17 39 22
+rect 147 74 152 79
+rect 198 74 203 79
+rect 327 74 332 79
+rect 224 17 229 22
+rect 337 74 342 79
+rect 388 74 393 79
+rect 517 74 522 79
+rect 414 17 419 22
+rect 527 74 532 79
+rect 578 74 583 79
+rect 707 74 712 79
+rect 604 17 609 22
+rect 717 74 722 79
+<< metal3 >>
+rect 8 74 142 79
+rect 34 17 164 22
+rect 147 74 164 79
+rect 198 74 332 79
+rect 224 17 354 22
+rect 337 74 354 79
+rect 388 74 522 79
+rect 414 17 544 22
+rect 527 74 544 79
+rect 578 74 712 79
+rect 604 17 734 22
+rect 717 74 734 79
+<< m4contact >>
+rect 159 17 164 22
+rect 159 74 164 79
+rect 349 17 354 22
+rect 349 74 354 79
+rect 539 17 544 22
+rect 539 74 544 79
+rect 729 17 734 22
+rect 729 74 734 79
+<< metal4 >>
+rect 159 17 164 79
+rect 349 17 354 79
+rect 539 17 544 79
+rect 729 17 734 79
+use xor2 xp0
+timestamp 1763000000
+transform 1 0 0 0 1 0
+box -4 -1 132 118
+use and2 ag0
+timestamp 1763000000
+transform 1 0 128 0 1 0
+box -4 -1 66 118
+use xor2 xp1
+timestamp 1763000000
+transform 1 0 190 0 1 0
+box -4 -1 132 118
+use and2 ag1
+timestamp 1763000000
+transform 1 0 318 0 1 0
+box -4 -1 66 118
+use xor2 xp2
+timestamp 1763000000
+transform 1 0 380 0 1 0
+box -4 -1 132 118
+use and2 ag2
+timestamp 1763000000
+transform 1 0 508 0 1 0
+box -4 -1 66 118
+use xor2 xp3
+timestamp 1763000000
+transform 1 0 570 0 1 0
+box -4 -1 132 118
+use and2 ag3
+timestamp 1763000000
+transform 1 0 698 0 1 0
+box -4 -1 66 118
+<< labels >>
+rlabel metal3 8 74 13 79 0 a0
+rlabel metal3 34 17 39 22 0 b0
+rlabel metal2 56 64 61 69 0 p0
+rlabel metal2 182 30 187 35 0 g0
+rlabel metal3 198 74 203 79 0 a1
+rlabel metal3 224 17 229 22 0 b1
+rlabel metal2 246 64 251 69 0 p1
+rlabel metal2 372 30 377 35 0 g1
+rlabel metal3 388 74 393 79 0 a2
+rlabel metal3 414 17 419 22 0 b2
+rlabel metal2 436 64 441 69 0 p2
+rlabel metal2 562 30 567 35 0 g2
+rlabel metal3 578 74 583 79 0 a3
+rlabel metal3 604 17 609 22 0 b3
+rlabel metal2 626 64 631 69 0 p3
+rlabel metal2 752 30 757 35 0 g3
+rlabel metal1 -24 0 -14 4 0 gnd
+rlabel metal1 774 108 784 112 0 vdd
+<< end >>

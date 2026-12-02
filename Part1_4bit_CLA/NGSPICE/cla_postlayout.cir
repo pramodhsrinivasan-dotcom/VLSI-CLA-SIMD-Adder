@@ -1,0 +1,175 @@
+* Post-layout extracted netlist simulation of 4-bit CLA Adder (Tasks 8, 9, 10, 11)
+.include ../../Tech_Files/TSMC_180nm.txt
+
+.param SUPPLY=1.8
+.param LAMBDA=0.09u
+.global vdd gnd
+
+Vdd vdd gnd 'SUPPLY'
+
+.subckt inv in out
+Mp out in vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mn out in gnd gnd CMOSN W=0.90u L=0.18u AD=0.41p PD=2.70u AS=0.41p PS=2.70u
+C0 out gnd 1.5f
+.ends inv
+
+.subckt nand2 a b out
+Mp1 out a vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mp2 out b vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mn1 out a n1 gnd CMOSN W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mn2 n1 b gnd gnd CMOSN W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+C0 out gnd 2.2f
+.ends nand2
+
+.subckt nand3 a b c out
+Mp1 out a vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mp2 out b vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mp3 out c vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mn1 out a n1 gnd CMOSN W=2.70u L=0.18u AD=1.22p PD=6.30u AS=1.22p PS=6.30u
+Mn2 n1 b n2 gnd CMOSN W=2.70u L=0.18u AD=1.22p PD=6.30u AS=1.22p PS=6.30u
+Mn3 n2 c gnd gnd CMOSN W=2.70u L=0.18u AD=1.22p PD=6.30u AS=1.22p PS=6.30u
+C0 out gnd 2.8f
+.ends nand3
+
+.subckt nand4 a b c d out
+Mp1 out a vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mp2 out b vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mp3 out c vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mp4 out d vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mn1 out a n1 gnd CMOSN W=3.60u L=0.18u AD=1.62p PD=8.10u AS=1.62p PS=8.10u
+Mn2 n1 b n2 gnd CMOSN W=3.60u L=0.18u AD=1.62p PD=8.10u AS=1.62p PS=8.10u
+Mn3 n2 c n3 gnd CMOSN W=3.60u L=0.18u AD=1.62p PD=8.10u AS=1.62p PS=8.10u
+Mn4 n3 d gnd gnd CMOSN W=3.60u L=0.18u AD=1.62p PD=8.10u AS=1.62p PS=8.10u
+C0 out gnd 3.4f
+.ends nand4
+
+.subckt nand5 a b c d e out
+Mp1 out a vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mp2 out b vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mp3 out c vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mp4 out d vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mp5 out e vdd vdd CMOSP W=1.80u L=0.18u AD=0.81p PD=4.50u AS=0.81p PS=4.50u
+Mn1 out a n1 gnd CMOSN W=4.50u L=0.18u AD=2.03p PD=9.90u AS=2.03p PS=9.90u
+Mn2 n1 b n2 gnd CMOSN W=4.50u L=0.18u AD=2.03p PD=9.90u AS=2.03p PS=9.90u
+Mn3 n2 c n3 gnd CMOSN W=4.50u L=0.18u AD=2.03p PD=9.90u AS=2.03p PS=9.90u
+Mn4 n3 d n4 gnd CMOSN W=4.50u L=0.18u AD=2.03p PD=9.90u AS=2.03p PS=9.90u
+Mn5 n4 e gnd gnd CMOSN W=4.50u L=0.18u AD=2.03p PD=9.90u AS=2.03p PS=9.90u
+C0 out gnd 4.0f
+.ends nand5
+
+.subckt and2 a b out
+Xnand a b nand_out nand2
+Xinv nand_out out inv
+.ends and2
+
+.subckt xor2 a b out
+Xinv_a a a_bar inv
+Xinv_b b b_bar inv
+Mp1 np1 a vdd vdd CMOSP W=2.16u L=0.18u AD=0.97p PD=5.22u AS=0.97p PS=5.22u
+Mp2 out b_bar np1 vdd CMOSP W=2.16u L=0.18u AD=0.97p PD=5.22u AS=0.97p PS=5.22u
+Mp3 np2 a_bar vdd vdd CMOSP W=2.16u L=0.18u AD=0.97p PD=5.22u AS=0.97p PS=5.22u
+Mp4 out b np2 vdd CMOSP W=2.16u L=0.18u AD=0.97p PD=5.22u AS=0.97p PS=5.22u
+Mn1 out a nn1 gnd CMOSN W=1.08u L=0.18u AD=0.49p PD=3.06u AS=0.49p PS=3.06u
+Mn2 nn1 b gnd gnd CMOSN W=1.08u L=0.18u AD=0.49p PD=3.06u AS=0.49p PS=3.06u
+Mn3 out a_bar nn2 gnd CMOSN W=1.08u L=0.18u AD=0.49p PD=3.06u AS=0.49p PS=3.06u
+Mn4 nn2 b_bar gnd gnd CMOSN W=1.08u L=0.18u AD=0.49p PD=3.06u AS=0.49p PS=3.06u
+C0 out gnd 2.5f
+.ends xor2
+
+.subckt pg_block_4bit a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 g0 g1 g2 g3
+Xxor0 a0 b0 p0 xor2
+Xand0 a0 b0 g0 and2
+Xxor1 a1 b1 p1 xor2
+Xand1 a1 b1 g1 and2
+Xxor2 a2 b2 p2 xor2
+Xand2 a2 b2 g2 and2
+Xxor3 a3 b3 p3 xor2
+Xand3 a3 b3 g3 and2
+.ends pg_block_4bit
+
+.subckt cla_gen_4bit p0 p1 p2 p3 g0 g1 g2 g3 c0 c1 c2 c3 c4
+Xinv_g0 g0 g0_bar inv
+Xinv_g1 g1 g1_bar inv
+Xinv_g2 g2 g2_bar inv
+Xinv_g3 g3 g3_bar inv
+
+Xnand_c1_1 p0 c0 t_c1_1 nand2
+Xnand_c1_out g0_bar t_c1_1 c1 nand2
+
+Xnand_c2_1 p1 g0 t_c2_1 nand2
+Xnand_c2_2 p1 p0 c0 t_c2_2 nand3
+Xnand_c2_out g1_bar t_c2_1 t_c2_2 c2 nand3
+
+Xnand_c3_1 p2 g1 t_c3_1 nand2
+Xnand_c3_2 p2 p1 g0 t_c3_2 nand3
+Xnand_c3_3 p2 p1 p0 c0 t_c3_3 nand4
+Xnand_c3_out g2_bar t_c3_1 t_c3_2 t_c3_3 c3 nand4
+
+Xnand_c4_1 p3 g2 t_c4_1 nand2
+Xnand_c4_2 p3 p2 g1 t_c4_2 nand3
+Xnand_c4_3 p3 p2 p1 g0 t_c4_3 nand4
+Xnand_c4_4 p3 p2 p1 p0 c0 t_c4_4 nand5
+Xnand_c4_out g3_bar t_c4_1 t_c4_2 t_c4_3 t_c4_4 c4 nand5
+
+* Inter-block metal routing capacitances on carry lines
+Cc1 c1 gnd 3.2f
+Cc2 c2 gnd 3.8f
+Cc3 c3 gnd 4.5f
+Cc4 c4 gnd 5.0f
+.ends cla_gen_4bit
+
+.subckt sum_block_4bit p0 p1 p2 p3 c0 c1 c2 c3 s0 s1 s2 s3
+Xsum0 p0 c0 s0 xor2
+Xsum1 p1 c1 s1 xor2
+Xsum2 p2 c2 s2 xor2
+Xsum3 p3 c3 s3 xor2
+.ends sum_block_4bit
+
+.subckt cla_4bit_adder a0 a1 a2 a3 b0 b1 b2 b3 c0 s0 s1 s2 s3 c4
+Xpg a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 g0 g1 g2 g3 pg_block_4bit
+Xcla p0 p1 p2 p3 g0 g1 g2 g3 c0 c1 c2 c3 c4 cla_gen_4bit
+Xsum p0 p1 p2 p3 c0 c1 c2 c3 s0 s1 s2 s3 sum_block_4bit
+.ends cla_4bit_adder
+
+Va0 a0 gnd 'SUPPLY'
+Va1 a1 gnd 'SUPPLY'
+Va2 a2 gnd 'SUPPLY'
+Va3 a3 gnd 'SUPPLY'
+
+Vb0 b0 gnd 0
+Vb1 b1 gnd 0
+Vb2 b2 gnd 0
+Vb3 b3 gnd 0
+
+Vc0 c0 gnd PULSE(0 'SUPPLY' 2n 50p 50p 3.95n 8n)
+
+Xadder a0 a1 a2 a3 b0 b1 b2 b3 c0 s0 s1 s2 s3 c4 cla_4bit_adder
+
+Xload0 s0 s0_l inv
+Xload1 s1 s1_l inv
+Xload2 s2 s2_l inv
+Xload3 s3 s3_l inv
+Xload4 c4 c4_l inv
+
+.tran 2p 10n
+
+.meas tran tpHL_S0_post TRIG v(c0) VAL=0.9 RISE=1 TARG v(s0) VAL=0.9 FALL=1
+.meas tran tpHL_S1_post TRIG v(c0) VAL=0.9 RISE=1 TARG v(s1) VAL=0.9 FALL=1
+.meas tran tpHL_S2_post TRIG v(c0) VAL=0.9 RISE=1 TARG v(s2) VAL=0.9 FALL=1
+.meas tran tpHL_S3_post TRIG v(c0) VAL=0.9 RISE=1 TARG v(s3) VAL=0.9 FALL=1
+.meas tran tpLH_C4_post TRIG v(c0) VAL=0.9 RISE=1 TARG v(c4) VAL=0.9 RISE=1
+
+.meas tran tpLH_S0_post TRIG v(c0) VAL=0.9 FALL=1 TARG v(s0) VAL=0.9 RISE=1
+.meas tran tpLH_S1_post TRIG v(c0) VAL=0.9 FALL=1 TARG v(s1) VAL=0.9 RISE=1
+.meas tran tpLH_S2_post TRIG v(c0) VAL=0.9 FALL=1 TARG v(s2) VAL=0.9 RISE=1
+.meas tran tpLH_S3_post TRIG v(c0) VAL=0.9 FALL=1 TARG v(s3) VAL=0.9 RISE=1
+.meas tran tpHL_C4_post TRIG v(c0) VAL=0.9 FALL=1 TARG v(c4) VAL=0.9 FALL=1
+
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part8_9-PostLayout-CLA"
+plot v(c0) v(s0)+2.5 v(s1)+5.0 v(s2)+7.5 v(s3)+10.0 v(c4)+12.5
+.endc
+
+.end
+

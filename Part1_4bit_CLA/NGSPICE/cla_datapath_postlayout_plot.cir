@@ -1,0 +1,24 @@
+* POST-LAYOUT data path for the plot: A = 1110, B = 0000, C0 = 1, a0 toggles (a0 -> P0 -> C3 -> S3)
+.include ../../Tech_Files/TSMC_180nm.txt
+.include ../MAGIC/extracted/cla_full_ngspice.sp
+.param SUPPLY=1.8
+Vdd vdd 0 1.8
+Vclk clk gnd PULSE(0 'SUPPLY' 1n 50p 50p 1.95n 4n)
+Va0 a0_in gnd PWL(0 0 6n 0 6.05n 'SUPPLY' 14n 'SUPPLY' 14.05n 0)
+Va1 a1_in gnd 'SUPPLY'
+Va2 a2_in gnd 'SUPPLY'
+Va3 a3_in gnd 'SUPPLY'
+Vb0 b0_in gnd 0
+Vb1 b1_in gnd 0
+Vb2 b2_in gnd 0
+Vb3 b3_in gnd 0
+Vc0 c0_in gnd 'SUPPLY'
+.tran 2p 21n
+.meas tran a0r_s3 TRIG v(a0) VAL=0.9 RISE=1 TD=8n TARG v(s3_d) VAL=0.9 FALL=1 TD=8n
+.meas tran a0f_s3 TRIG v(a0) VAL=0.9 FALL=1 TD=16n TARG v(s3_d) VAL=0.9 RISE=1 TD=16n
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part9-PostLayout-DataPath"
+plot v(a0) v(p0)+2.5 v(c3)+5 v(s3_d)+7.5 v(c4)+10 xlimit 8n 20n
+.endc
+.end

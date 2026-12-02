@@ -1,0 +1,84 @@
+* DFF setup and hold time calculation
+.include ../../Tech_Files/TSMC_180nm.txt
+
+.param SUPPLY=1.8
+.param LAMBDA=0.09u
+.global vdd gnd
+
+Vdd vdd gnd 'SUPPLY'
+
+.subckt dff d clk q
+Mp1 n1 d vdd vdd CMOSP W={16*LAMBDA} L={2*LAMBDA}
+Mp2 x clk n1 vdd CMOSP W={16*LAMBDA} L={2*LAMBDA}
+Mn1 x d gnd gnd CMOSN W={8*LAMBDA} L={2*LAMBDA}
+
+Mp3 y clk vdd vdd CMOSP W={12*LAMBDA} L={2*LAMBDA}
+Mn2 y clk n2 gnd CMOSN W={16*LAMBDA} L={2*LAMBDA}
+Mn3 n2 x gnd gnd CMOSN W={16*LAMBDA} L={2*LAMBDA}
+
+Mp4 q_bar y vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn4 q_bar clk n3 gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+Mn5 n3 y gnd gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+
+Mp5 q q_bar vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn6 q q_bar gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
+.ends dff
+
+.subckt inv in out
+Mp out in vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn out in gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
+.ends inv
+
+.param t_su = 60p
+.param t_hd = 15p
+
+Vclk clk gnd PULSE(0 'SUPPLY' 2n 50p 50p 2n 5n)
+
+* setup time test (D changes t_su before clk edge)
+Vd_su d_su gnd PWL(0n 'SUPPLY' {2.0n - t_su} 'SUPPLY' {2.05n - t_su} 0 5n 0)
+Xdff_su d_su clk q_su dff
+Xload_su q_su q_su_out inv
+.ic v(Xdff_su.q_bar)=0 v(q_su)=1.8
+
+* hold time test (D held until t_hd after clk edge)
+Vd_hd d_hd gnd PWL(0n 'SUPPLY' 1n 'SUPPLY' 1.05n 0 {2.0n + t_hd} 0 {2.05n + t_hd} 'SUPPLY' 5n 'SUPPLY')
+Xdff_hd d_hd clk q_hd dff
+Xload_hd q_hd q_hd_out inv
+.ic v(Xdff_hd.q_bar)=0 v(q_hd)=1.8
+
+.tran 1p 3.5n
+
+.meas tran t_setup TRIG v(d_su) VAL=0.9 FALL=1 TARG v(clk) VAL=0.9 RISE=1
+.meas tran tcq_setup TRIG v(clk) VAL=0.9 RISE=1 TARG v(q_su) VAL=0.9 FALL=1
+
+.meas tran t_hold TRIG v(clk) VAL=0.9 RISE=1 TARG v(d_hd) VAL=0.9 RISE=1
+.meas tran tcq_hold TRIG v(clk) VAL=0.9 RISE=1 TARG v(q_hd) VAL=0.9 FALL=1
+
+.control
+echo "--- Setup Time Sweep (D falling before CLK rising at 2.0ns) ---"
+foreach dt 150p 100p 80p 70p 60p 55p 50p 45p
+    alterparam t_su = $dt
+    reset
+    tran 1p 3.5n
+    meas tran tcq TRIG v(clk) VAL=0.9 RISE=1 TARG v(q_su) VAL=0.9 FALL=1
+    echo "Setup_Offset=$dt  tcq=$&tcq"
+end
+
+echo "--- Hold Time Sweep (D rising after CLK rising at 2.0ns) ---"
+foreach dt 40p 30p 20p 15p 10p 5p 0p
+    alterparam t_hd = $dt
+    reset
+    tran 1p 3.5n
+    meas tran tcq_h TRIG v(clk) VAL=0.9 RISE=1 TARG v(q_hd) VAL=0.9 FALL=1
+    echo "Hold_Offset=$dt  tcq=$&tcq_h"
+end
+
+alterparam t_su = 60p
+alterparam t_hd = 15p
+reset
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part4-DFF-Setup-Hold"
+plot v(clk) v(d_su)+2.5 v(q_su)+5.0 v(d_hd)+7.5 v(q_hd)+10.0
+.endc
+
+.end

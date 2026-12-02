@@ -1,0 +1,29 @@
+* SPICE3 file created from and2.ext - technology: scmos
+
+.option scale=0.09u
+
+M1000 a_12_10# a gnd Gnd nfet w=20 l=2
++  ad=160 pd=56 as=240 ps=92
+M1001 vdd b a_12_78# vdd pfet w=20 l=2
++  ad=560 pd=176 as=160 ps=56
+M1002 out a_12_78# gnd Gnd nfet w=10 l=2
++  ad=120 pd=44 as=0 ps=0
+M1003 a_12_78# a vdd vdd pfet w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1004 out a_12_78# vdd vdd pfet w=20 l=2
++  ad=240 pd=64 as=0 ps=0
+M1005 a_12_78# b a_12_10# Gnd nfet w=20 l=2
++  ad=240 pd=64 as=0 ps=0
+C0 a_12_78# vdd 0.21fF
+C1 vdd out 0.03fF
+C2 a_12_78# out 0.03fF
+C3 vdd b 0.11fF
+C4 a b 0.07fF
+C5 a vdd 0.11fF
+C6 a_12_78# b 0.20fF
+C7 gnd Gnd 0.16fF
+C8 out Gnd 0.22fF
+C9 a_12_78# Gnd 0.48fF
+C10 b Gnd 0.35fF
+C11 a Gnd 0.35fF
+C12 vdd Gnd 3.63fF

@@ -1,0 +1,61 @@
+* Propagate and Generate block
+.include ../../Tech_Files/TSMC_180nm.txt
+
+.param SUPPLY=1.8
+.param LAMBDA=0.09u
+.global vdd gnd
+
+Vdd vdd gnd 'SUPPLY'
+
+.subckt inv in out
+Mp out in vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn out in gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
+.ends inv
+
+.subckt and2 a b out
+Mp1 nand_out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp2 nand_out b vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn1 nand_out a n1 gnd CMOSN W={20*LAMBDA} L={2*LAMBDA}
+Mn2 n1 b gnd gnd CMOSN W={20*LAMBDA} L={2*LAMBDA}
+Xinv nand_out out inv
+.ends and2
+
+.subckt xor2 a b out
+Xinv_a a a_bar inv
+Xinv_b b b_bar inv
+
+Mp1 np1 a vdd vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+Mp2 out b_bar np1 vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+Mp3 np2 a_bar vdd vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+Mp4 out b np2 vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+
+Mn1 out a nn1 gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+Mn2 nn1 b gnd gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+Mn3 out a_bar nn2 gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+Mn4 nn2 b_bar gnd gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+.ends xor2
+
+.subckt pg_slice a b p g
+Xxor a b p xor2
+Xand a b g and2
+.ends pg_slice
+
+Va a gnd PULSE(0 'SUPPLY' 4n 50p 50p 3.95n 8n)
+Vb b gnd PULSE(0 'SUPPLY' 2n 50p 50p 1.95n 4n)
+
+Xpg a b p g pg_slice
+
+.tran 5p 10n
+
+.meas tran t_pd_p_lh TRIG v(b) VAL=0.9 RISE=1 TARG v(p) VAL=0.9 RISE=1
+.meas tran t_pd_p_hl TRIG v(b) VAL=0.9 RISE=2 TARG v(p) VAL=0.9 FALL=1
+.meas tran t_pd_g_lh TRIG v(b) VAL=0.9 RISE=2 TARG v(g) VAL=0.9 RISE=1
+.meas tran t_pd_g_hl TRIG v(b) VAL=0.9 FALL=2 TARG v(g) VAL=0.9 FALL=1
+
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part3-PG"
+plot v(a) v(b)+2.5 v(p)+5.0 v(g)+7.5
+.endc
+
+.end

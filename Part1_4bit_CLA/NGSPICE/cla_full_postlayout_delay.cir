@@ -1,0 +1,27 @@
+* POST-LAYOUT delay: MAGIC-extracted cla_full, same stimulus/measurements as cla_full.cir (A=1111,B=0000, C0 0->1)
+.include ../../Tech_Files/TSMC_180nm.txt
+.include ../MAGIC/extracted/cla_full_ngspice.sp
+.param SUPPLY=1.8
+Vdd vdd 0 1.8
+Vclk clk gnd PULSE(0 'SUPPLY' 1n 50p 50p 1.95n 4n)
+Va0 a0_in gnd PWL(0n 'SUPPLY' 20n 'SUPPLY')
+Va1 a1_in gnd PWL(0n 0 3.5n 0 3.55n 'SUPPLY' 20n 'SUPPLY')
+Va2 a2_in gnd PWL(0n 'SUPPLY' 20n 'SUPPLY')
+Va3 a3_in gnd PWL(0n 0 3.5n 0 3.55n 'SUPPLY' 20n 'SUPPLY')
+Vb0 b0_in gnd PWL(0n 'SUPPLY' 3.5n 'SUPPLY' 3.55n 0 11.5n 0 11.55n 'SUPPLY' 20n 'SUPPLY')
+Vb1 b1_in gnd PWL(0n 'SUPPLY' 3.5n 'SUPPLY' 3.55n 0 11.5n 0 11.55n 'SUPPLY' 20n 'SUPPLY')
+Vb2 b2_in gnd PWL(0n 0 11.5n 0 11.55n 'SUPPLY' 20n 'SUPPLY')
+Vb3 b3_in gnd PWL(0n 0 11.5n 0 11.55n 'SUPPLY' 20n 'SUPPLY')
+Vc0 c0_in gnd PWL(0n 0 7.5n 0 7.55n 'SUPPLY' 20n 'SUPPLY')
+.tran 5p 20n
+.meas tran t_pd_c0_s3 TRIG v(c0) VAL=0.9 RISE=1 TD=8n TARG v(s3_d) VAL=0.9 FALL=1 TD=8n
+.meas tran t_pd_c0_c4 TRIG v(c0) VAL=0.9 RISE=1 TD=8n TARG v(c4) VAL=0.9 RISE=1 TD=8n
+.meas tran t_pd_c0_s2 TRIG v(c0) VAL=0.9 RISE=1 TD=8n TARG v(s2_d) VAL=0.9 FALL=1 TD=8n
+.meas tran t_pd_c0_s1 TRIG v(c0) VAL=0.9 RISE=1 TD=8n TARG v(s1_d) VAL=0.9 FALL=1 TD=8n
+.meas tran t_pd_c0_s0 TRIG v(c0) VAL=0.9 RISE=1 TD=8n TARG v(s0_d) VAL=0.9 FALL=1 TD=8n
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part9-PostLayout-CriticalPath"
+plot v(c0) v(s0_d)+2.5 v(s1_d)+5 v(s2_d)+7.5 v(s3_d)+10 v(c4)+12.5 xlimit 8n 12n
+.endc
+.end

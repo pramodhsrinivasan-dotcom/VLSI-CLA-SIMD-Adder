@@ -1,0 +1,111 @@
+* 4-bit Carry Look Ahead Generator
+.include ../../Tech_Files/TSMC_180nm.txt
+
+.param SUPPLY=1.8
+.param LAMBDA=0.09u
+.global vdd gnd
+
+Vdd vdd gnd 'SUPPLY'
+
+.subckt inv in out
+Mp out in vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn out in gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
+.ends inv
+
+.subckt nand2 a b out
+Mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp2 out b vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn1 out a n1 gnd CMOSN W={20*LAMBDA} L={2*LAMBDA}
+Mn2 n1 b gnd gnd CMOSN W={20*LAMBDA} L={2*LAMBDA}
+.ends nand2
+
+.subckt nand3 a b c out
+Mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp2 out b vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp3 out c vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn1 out a n1 gnd CMOSN W={30*LAMBDA} L={2*LAMBDA}
+Mn2 n1 b n2 gnd CMOSN W={30*LAMBDA} L={2*LAMBDA}
+Mn3 n2 c gnd gnd CMOSN W={30*LAMBDA} L={2*LAMBDA}
+.ends nand3
+
+.subckt nand4 a b c d out
+Mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp2 out b vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp3 out c vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp4 out d vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn1 out a n1 gnd CMOSN W={40*LAMBDA} L={2*LAMBDA}
+Mn2 n1 b n2 gnd CMOSN W={40*LAMBDA} L={2*LAMBDA}
+Mn3 n2 c n3 gnd CMOSN W={40*LAMBDA} L={2*LAMBDA}
+Mn4 n3 d gnd gnd CMOSN W={40*LAMBDA} L={2*LAMBDA}
+.ends nand4
+
+.subckt nand5 a b c d e out
+Mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp2 out b vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp3 out c vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp4 out d vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp5 out e vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn1 out a n1 gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+Mn2 n1 b n2 gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+Mn3 n2 c n3 gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+Mn4 n3 d n4 gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+Mn5 n4 e gnd gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+.ends nand5
+
+.subckt cla_gen p0 p1 p2 p3 g0 g1 g2 g3 c0 c1 c2 c3 c4
+Xinv_g0 g0 g0_bar inv
+Xinv_g1 g1 g1_bar inv
+Xinv_g2 g2 g2_bar inv
+Xinv_g3 g3 g3_bar inv
+
+* c1 = g0 + p0.c0
+Xnand_c1_1 p0 c0 t_c1_1 nand2
+Xnand_c1_out g0_bar t_c1_1 c1 nand2
+
+* c2 = g1 + p1.g0 + p1.p0.c0
+Xnand_c2_1 p1 g0 t_c2_1 nand2
+Xnand_c2_2 p1 p0 c0 t_c2_2 nand3
+Xnand_c2_out g1_bar t_c2_1 t_c2_2 c2 nand3
+
+* c3 = g2 + p2.g1 + p2.p1.g0 + p2.p1.p0.c0
+Xnand_c3_1 p2 g1 t_c3_1 nand2
+Xnand_c3_2 p2 p1 g0 t_c3_2 nand3
+Xnand_c3_3 p2 p1 p0 c0 t_c3_3 nand4
+Xnand_c3_out g2_bar t_c3_1 t_c3_2 t_c3_3 c3 nand4
+
+* c4 = g3 + p3.g2 + p3.p2.g1 + p3.p2.p1.g0 + p3.p2.p1.p0.c0
+Xnand_c4_1 p3 g2 t_c4_1 nand2
+Xnand_c4_2 p3 p2 g1 t_c4_2 nand3
+Xnand_c4_3 p3 p2 p1 g0 t_c4_3 nand4
+Xnand_c4_4 p3 p2 p1 p0 c0 t_c4_4 nand5
+Xnand_c4_out g3_bar t_c4_1 t_c4_2 t_c4_3 t_c4_4 c4 nand5
+.ends cla_gen
+
+Vp0 p0 gnd PWL(0n 'SUPPLY' 4n 'SUPPLY' 4.05n 0 10n 0)
+Vp1 p1 gnd PWL(0n 'SUPPLY' 4n 'SUPPLY' 4.05n 0 10n 0)
+Vp2 p2 gnd PWL(0n 'SUPPLY' 4n 'SUPPLY' 4.05n 0 10n 0)
+Vp3 p3 gnd PWL(0n 'SUPPLY' 4n 'SUPPLY' 4.05n 0 10n 0)
+
+Vg0 g0 gnd PWL(0n 0 5n 0 5.05n 'SUPPLY' 6n 'SUPPLY' 6.05n 0 10n 0)
+Vg1 g1 gnd PWL(0n 0 6n 0 6.05n 'SUPPLY' 7n 'SUPPLY' 7.05n 0 10n 0)
+Vg2 g2 gnd PWL(0n 0 7n 0 7.05n 'SUPPLY' 8n 'SUPPLY' 8.05n 0 10n 0)
+Vg3 g3 gnd PWL(0n 0 8n 0 8.05n 'SUPPLY' 9n 'SUPPLY' 9.05n 0 10n 0)
+
+Vc0 c0 gnd PWL(0n 0 1n 0 1.05n 'SUPPLY' 3n 'SUPPLY' 3.05n 0 10n 0)
+
+Xcla p0 p1 p2 p3 g0 g1 g2 g3 c0 c1 c2 c3 c4 cla_gen
+
+.tran 5p 10n
+
+.meas tran t_pd_c1_lh TRIG v(c0) VAL=0.9 RISE=1 TARG v(c1) VAL=0.9 RISE=1
+.meas tran t_pd_c2_lh TRIG v(c0) VAL=0.9 RISE=1 TARG v(c2) VAL=0.9 RISE=1
+.meas tran t_pd_c3_lh TRIG v(c0) VAL=0.9 RISE=1 TARG v(c3) VAL=0.9 RISE=1
+.meas tran t_pd_c4_lh TRIG v(c0) VAL=0.9 RISE=1 TARG v(c4) VAL=0.9 RISE=1
+
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part3-CLA"
+plot v(c0) v(c1)+2.5 v(c2)+5.0 v(c3)+7.5 v(c4)+10.0
+.endc
+
+.end

@@ -1,0 +1,24 @@
+* POST-LAYOUT P/G block (extracted pg_block): same stimulus as pg_block.cir on bit 0
+.include ../../Tech_Files/TSMC_180nm.txt
+.include ../MAGIC/extracted/pg_block_ngspice.sp
+.param SUPPLY=1.8
+Vdd vdd 0 'SUPPLY'
+Va0 a0 gnd PULSE(0 'SUPPLY' 4n 50p 50p 3.95n 8n)
+Vb0 b0 gnd PULSE(0 'SUPPLY' 2n 50p 50p 1.95n 4n)
+Va1 a1 gnd 0
+Va2 a2 gnd 0
+Va3 a3 gnd 0
+Vb1 b1 gnd 0
+Vb2 b2 gnd 0
+Vb3 b3 gnd 0
+.tran 5p 10n
+.meas tran t_pd_p_lh TRIG v(b0) VAL=0.9 RISE=1 TARG v(p0) VAL=0.9 RISE=1
+.meas tran t_pd_p_hl TRIG v(b0) VAL=0.9 RISE=2 TARG v(p0) VAL=0.9 FALL=1
+.meas tran t_pd_g_lh TRIG v(b0) VAL=0.9 RISE=2 TARG v(g0) VAL=0.9 RISE=1
+.meas tran t_pd_g_hl TRIG v(b0) VAL=0.9 FALL=2 TARG v(g0) VAL=0.9 FALL=1
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part5-PG-PostLayout"
+plot v(a0) v(b0)+2.5 v(p0)+5.0 v(g0)+7.5
+.endc
+.end

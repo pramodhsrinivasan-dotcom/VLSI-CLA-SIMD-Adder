@@ -1,0 +1,61 @@
+* SPICE3 file created from xor2.ext - technology: scmos
+
+.option scale=0.09u
+
+M1000 a_64_78# a_12_10# vdd vdd pfet w=24 l=2
++  ad=384 pd=128 as=512 ps=176
+M1001 a_38_10# b vdd vdd pfet w=20 l=2
++  ad=240 pd=64 as=0 ps=0
+M1002 a_12_10# a gnd Gnd nfet w=10 l=2
++  ad=120 pd=44 as=352 ps=152
+M1003 a_64_10# b gnd Gnd nfet w=12 l=2
++  ad=228 pd=62 as=0 ps=0
+M1004 gnd a_38_10# a_95_10# Gnd nfet w=12 l=2
++  ad=0 pd=0 as=228 ps=62
+M1005 vdd a a_75_78# vdd pfet w=24 l=2
++  ad=0 pd=0 as=384 ps=128
+M1006 a_12_10# a vdd vdd pfet w=20 l=2
++  ad=240 pd=64 as=0 ps=0
+M1007 a_64_78# b out vdd pfet w=24 l=2
++  ad=0 pd=0 as=384 ps=128
+M1008 out a_38_10# a_75_78# vdd pfet w=24 l=2
++  ad=0 pd=0 as=0 ps=0
+M1009 a_95_10# a_12_10# out Gnd nfet w=12 l=2
++  ad=0 pd=0 as=96 ps=40
+M1010 a_38_10# b gnd Gnd nfet w=10 l=2
++  ad=120 pd=44 as=0 ps=0
+M1011 out a a_64_10# Gnd nfet w=12 l=2
++  ad=0 pd=0 as=0 ps=0
+C0 a a_64_78# 0.08fF
+C1 a_12_10# a_75_78# 0.01fF
+C2 a a_75_78# 0.01fF
+C3 b a_38_10# 0.78fF
+C4 vdd out 0.13fF
+C5 a_12_10# out 0.17fF
+C6 a out 0.14fF
+C7 vdd a_12_10# 0.12fF
+C8 a_64_78# a_75_78# 0.08fF
+C9 a vdd 0.18fF
+C10 a a_12_10# 0.46fF
+C11 a_38_10# out 0.17fF
+C12 b out 0.08fF
+C13 out a_64_78# 0.58fF
+C14 vdd a_38_10# 0.12fF
+C15 a_12_10# a_38_10# 0.29fF
+C16 out a_75_78# 0.03fF
+C17 vdd b 0.18fF
+C18 b a_12_10# 0.10fF
+C19 a a_38_10# 0.16fF
+C20 vdd a_64_78# 0.17fF
+C21 a_12_10# a_64_78# 0.08fF
+C22 a b 0.10fF
+C23 vdd a_75_78# 0.23fF
+C24 gnd Gnd 0.32fF
+C25 a_75_78# Gnd 0.00fF
+C26 a_64_78# Gnd 0.00fF
+C27 out Gnd 0.32fF
+C28 a_38_10# Gnd 0.40fF
+C29 a_12_10# Gnd 0.68fF
+C30 a Gnd 1.04fF
+C31 b Gnd 1.07fF
+C32 vdd Gnd 7.08fF

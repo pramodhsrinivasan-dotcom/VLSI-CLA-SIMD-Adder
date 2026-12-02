@@ -1,0 +1,105 @@
+* POST-LAYOUT functional test: MAGIC-extracted cla_full (registered 4-bit CLA, real parasitics)
+* Vectors (A+B+Cin, applied every 2 ns, result appears 2 clock edges later):
+* 0+0+0, 0+0+0, 15+0+1=16, 15+1+0=16, 5+3+0=8, 7+9+1=17, 15+15+1=31, 10+5+0=15, 10+5+1=16,
+* 8+8+0=16, 12+3+1=16, 1+14+1=16, 6+9+0=15, 15+15+0=30, 0+15+1=16, 3+3+1=7, 9+6+1=16, 0+0+0=0
+.include ../../Tech_Files/TSMC_180nm.txt
+.include ../MAGIC/extracted/cla_full_ngspice.sp
+.param SUPPLY=1.8
+Vdd vdd 0 1.8
+Vclk clk 0 PULSE(0 1.8 1n 50p 50p 0.95n 2n)
+Va0 a0_in 0 PWL(0 0 4E-09 0 4.05E-09 1.8 1.4E-08 1.8 1.405E-08 0 2.2E-08 0 2.205E-08 1.8 2.4E-08 1.8 2.405E-08 0 2.6E-08 0 2.605E-08 1.8 2.8E-08 1.8 2.805E-08 0 3E-08 0 3.005E-08 1.8 3.4E-08 1.8 3.405E-08 0)
+Vb0 b0_in 0 PWL(0 0 6E-09 0 6.05E-09 1.8 1.8E-08 1.8 1.805E-08 0 2E-08 0 2.005E-08 1.8 2.2E-08 1.8 2.205E-08 0 2.4E-08 0 2.405E-08 1.8 3.2E-08 1.8 3.205E-08 0)
+Va1 a1_in 0 PWL(0 0 4E-09 0 4.05E-09 1.8 8E-09 1.8 8.05E-09 0 1E-08 0 1.005E-08 1.8 1.8E-08 1.8 1.805E-08 0 2.4E-08 0 2.405E-08 1.8 2.8E-08 1.8 2.805E-08 0 3E-08 0 3.005E-08 1.8 3.2E-08 1.8 3.205E-08 0)
+Vb1 b1_in 0 PWL(0 0 8E-09 0 8.05E-09 1.8 1E-08 1.8 1.005E-08 0 1.2E-08 0 1.205E-08 1.8 1.4E-08 1.8 1.405E-08 0 2E-08 0 2.005E-08 1.8 2.4E-08 1.8 2.405E-08 0 2.6E-08 0 2.605E-08 1.8 3.4E-08 1.8 3.405E-08 0)
+Va2 a2_in 0 PWL(0 0 4E-09 0 4.05E-09 1.8 1.4E-08 1.8 1.405E-08 0 2E-08 0 2.005E-08 1.8 2.2E-08 1.8 2.205E-08 0 2.4E-08 0 2.405E-08 1.8 2.8E-08 1.8 2.805E-08 0)
+Vb2 b2_in 0 PWL(0 0 1.2E-08 0 1.205E-08 1.8 1.8E-08 1.8 1.805E-08 0 2.2E-08 0 2.205E-08 1.8 2.4E-08 1.8 2.405E-08 0 2.6E-08 0 2.605E-08 1.8 3E-08 1.8 3.005E-08 0 3.2E-08 0 3.205E-08 1.8 3.4E-08 1.8 3.405E-08 0)
+Va3 a3_in 0 PWL(0 0 4E-09 0 4.05E-09 1.8 8E-09 1.8 8.05E-09 0 1.2E-08 0 1.205E-08 1.8 2.2E-08 1.8 2.205E-08 0 2.6E-08 0 2.605E-08 1.8 2.8E-08 1.8 2.805E-08 0 3.2E-08 0 3.205E-08 1.8 3.4E-08 1.8 3.405E-08 0)
+Vb3 b3_in 0 PWL(0 0 1E-08 0 1.005E-08 1.8 1.4E-08 1.8 1.405E-08 0 1.8E-08 0 1.805E-08 1.8 2E-08 1.8 2.005E-08 0 2.2E-08 0 2.205E-08 1.8 3E-08 1.8 3.005E-08 0)
+Vc0 c0_in 0 PWL(0 0 4E-09 0 4.05E-09 1.8 6E-09 1.8 6.05E-09 0 1E-08 0 1.005E-08 1.8 1.4E-08 1.8 1.405E-08 0 1.6E-08 0 1.605E-08 1.8 1.8E-08 1.8 1.805E-08 0 2E-08 0 2.005E-08 1.8 2.4E-08 1.8 2.405E-08 0 2.8E-08 0 2.805E-08 1.8 3.4E-08 1.8 3.405E-08 0)
+.tran 5p 4.1E-08
+.meas tran sum0_v2 FIND v(sum0) AT=8.95E-09
+.meas tran sum1_v2 FIND v(sum1) AT=8.95E-09
+.meas tran sum2_v2 FIND v(sum2) AT=8.95E-09
+.meas tran sum3_v2 FIND v(sum3) AT=8.95E-09
+.meas tran cout_v2 FIND v(cout) AT=8.95E-09
+.meas tran sum0_v3 FIND v(sum0) AT=1.095E-08
+.meas tran sum1_v3 FIND v(sum1) AT=1.095E-08
+.meas tran sum2_v3 FIND v(sum2) AT=1.095E-08
+.meas tran sum3_v3 FIND v(sum3) AT=1.095E-08
+.meas tran cout_v3 FIND v(cout) AT=1.095E-08
+.meas tran sum0_v4 FIND v(sum0) AT=1.295E-08
+.meas tran sum1_v4 FIND v(sum1) AT=1.295E-08
+.meas tran sum2_v4 FIND v(sum2) AT=1.295E-08
+.meas tran sum3_v4 FIND v(sum3) AT=1.295E-08
+.meas tran cout_v4 FIND v(cout) AT=1.295E-08
+.meas tran sum0_v5 FIND v(sum0) AT=1.495E-08
+.meas tran sum1_v5 FIND v(sum1) AT=1.495E-08
+.meas tran sum2_v5 FIND v(sum2) AT=1.495E-08
+.meas tran sum3_v5 FIND v(sum3) AT=1.495E-08
+.meas tran cout_v5 FIND v(cout) AT=1.495E-08
+.meas tran sum0_v6 FIND v(sum0) AT=1.695E-08
+.meas tran sum1_v6 FIND v(sum1) AT=1.695E-08
+.meas tran sum2_v6 FIND v(sum2) AT=1.695E-08
+.meas tran sum3_v6 FIND v(sum3) AT=1.695E-08
+.meas tran cout_v6 FIND v(cout) AT=1.695E-08
+.meas tran sum0_v7 FIND v(sum0) AT=1.895E-08
+.meas tran sum1_v7 FIND v(sum1) AT=1.895E-08
+.meas tran sum2_v7 FIND v(sum2) AT=1.895E-08
+.meas tran sum3_v7 FIND v(sum3) AT=1.895E-08
+.meas tran cout_v7 FIND v(cout) AT=1.895E-08
+.meas tran sum0_v8 FIND v(sum0) AT=2.095E-08
+.meas tran sum1_v8 FIND v(sum1) AT=2.095E-08
+.meas tran sum2_v8 FIND v(sum2) AT=2.095E-08
+.meas tran sum3_v8 FIND v(sum3) AT=2.095E-08
+.meas tran cout_v8 FIND v(cout) AT=2.095E-08
+.meas tran sum0_v9 FIND v(sum0) AT=2.295E-08
+.meas tran sum1_v9 FIND v(sum1) AT=2.295E-08
+.meas tran sum2_v9 FIND v(sum2) AT=2.295E-08
+.meas tran sum3_v9 FIND v(sum3) AT=2.295E-08
+.meas tran cout_v9 FIND v(cout) AT=2.295E-08
+.meas tran sum0_v10 FIND v(sum0) AT=2.495E-08
+.meas tran sum1_v10 FIND v(sum1) AT=2.495E-08
+.meas tran sum2_v10 FIND v(sum2) AT=2.495E-08
+.meas tran sum3_v10 FIND v(sum3) AT=2.495E-08
+.meas tran cout_v10 FIND v(cout) AT=2.495E-08
+.meas tran sum0_v11 FIND v(sum0) AT=2.695E-08
+.meas tran sum1_v11 FIND v(sum1) AT=2.695E-08
+.meas tran sum2_v11 FIND v(sum2) AT=2.695E-08
+.meas tran sum3_v11 FIND v(sum3) AT=2.695E-08
+.meas tran cout_v11 FIND v(cout) AT=2.695E-08
+.meas tran sum0_v12 FIND v(sum0) AT=2.895E-08
+.meas tran sum1_v12 FIND v(sum1) AT=2.895E-08
+.meas tran sum2_v12 FIND v(sum2) AT=2.895E-08
+.meas tran sum3_v12 FIND v(sum3) AT=2.895E-08
+.meas tran cout_v12 FIND v(cout) AT=2.895E-08
+.meas tran sum0_v13 FIND v(sum0) AT=3.095E-08
+.meas tran sum1_v13 FIND v(sum1) AT=3.095E-08
+.meas tran sum2_v13 FIND v(sum2) AT=3.095E-08
+.meas tran sum3_v13 FIND v(sum3) AT=3.095E-08
+.meas tran cout_v13 FIND v(cout) AT=3.095E-08
+.meas tran sum0_v14 FIND v(sum0) AT=3.295E-08
+.meas tran sum1_v14 FIND v(sum1) AT=3.295E-08
+.meas tran sum2_v14 FIND v(sum2) AT=3.295E-08
+.meas tran sum3_v14 FIND v(sum3) AT=3.295E-08
+.meas tran cout_v14 FIND v(cout) AT=3.295E-08
+.meas tran sum0_v15 FIND v(sum0) AT=3.495E-08
+.meas tran sum1_v15 FIND v(sum1) AT=3.495E-08
+.meas tran sum2_v15 FIND v(sum2) AT=3.495E-08
+.meas tran sum3_v15 FIND v(sum3) AT=3.495E-08
+.meas tran cout_v15 FIND v(cout) AT=3.495E-08
+.meas tran sum0_v16 FIND v(sum0) AT=3.695E-08
+.meas tran sum1_v16 FIND v(sum1) AT=3.695E-08
+.meas tran sum2_v16 FIND v(sum2) AT=3.695E-08
+.meas tran sum3_v16 FIND v(sum3) AT=3.695E-08
+.meas tran cout_v16 FIND v(cout) AT=3.695E-08
+.meas tran sum0_v17 FIND v(sum0) AT=3.895E-08
+.meas tran sum1_v17 FIND v(sum1) AT=3.895E-08
+.meas tran sum2_v17 FIND v(sum2) AT=3.895E-08
+.meas tran sum3_v17 FIND v(sum3) AT=3.895E-08
+.meas tran cout_v17 FIND v(cout) AT=3.895E-08
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part8-PostLayout-Functional"
+plot v(clk) v(sum0)+2.5 v(sum1)+5 v(sum2)+7.5 v(sum3)+10 v(cout)+12.5
+.endc
+.end

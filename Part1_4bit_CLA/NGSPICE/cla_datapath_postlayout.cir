@@ -1,0 +1,72 @@
+* POST-LAYOUT data-input paths (Task 9 check): a0/b0 change -> P0 or G0 -> carries -> S3, C4
+* Same extracted cla_full and clock as cla_critical_path_postlayout.cir
+* Case P: A=1110, C0=1, b0 toggles -> P0 toggles, carry ripples to S3
+* Case G: A=1111, C0=0, b0 toggles -> G0 toggles, carry ripples to S3
+* (and the same with a0 toggling, B=0000 / 0001)
+.include ../../Tech_Files/TSMC_180nm.txt
+.include ../MAGIC/extracted/cla_full_ngspice.sp
+.param SUPPLY=1.8
+.param A0=0 C0V=1.8 B0V=0 TOGA=0
+Vdd vdd 0 1.8
+Vclk clk gnd PULSE(0 'SUPPLY' 1n 50p 50p 1.95n 4n)
+Va1 a1_in gnd 'SUPPLY'
+Va2 a2_in gnd 'SUPPLY'
+Va3 a3_in gnd 'SUPPLY'
+Vb1 b1_in gnd 0
+Vb2 b2_in gnd 0
+Vb3 b3_in gnd 0
+Vc0 c0_in gnd 'C0V'
+* toggling input: 0 -> 1 captured at 9 ns, 1 -> 0 captured at 17 ns
+Vt tog gnd PWL(0 0 6n 0 6.05n 'SUPPLY' 14n 'SUPPLY' 14.05n 0)
+* a0_in = TOGA ? tog : A0 ;  b0_in = TOGA ? B0V : tog
+Ea0 a0_in gnd vol='TOGA*v(tog) + (1-TOGA)*A0'
+Eb0 b0_in gnd vol='TOGA*B0V + (1-TOGA)*v(tog)'
+.tran 2p 21n
+.control
+* name   A0   C0   B0  TOGA
+foreach cs 1 2 3 4
+  if $cs = 1
+    alterparam A0 = 0
+    alterparam C0V = 1.8
+    alterparam B0V = 0
+    alterparam TOGA = 0
+    set nm = "b0-P"
+  end
+  if $cs = 2
+    alterparam A0 = 1.8
+    alterparam C0V = 0
+    alterparam B0V = 0
+    alterparam TOGA = 0
+    set nm = "b0-G"
+  end
+  if $cs = 3
+    alterparam A0 = 0
+    alterparam C0V = 1.8
+    alterparam B0V = 0
+    alterparam TOGA = 1
+    set nm = "a0-P"
+  end
+  if $cs = 4
+    alterparam A0 = 0
+    alterparam C0V = 0
+    alterparam B0V = 1.8
+    alterparam TOGA = 1
+    set nm = "a0-G"
+  end
+  reset
+  tran 2p 21n
+  if $cs < 3
+    meas tran r_s3 TRIG v(b0) VAL=0.9 RISE=1 TD=8n TARG v(s3_d) VAL=0.9 FALL=1 TD=8n
+    meas tran r_c4 TRIG v(b0) VAL=0.9 RISE=1 TD=8n TARG v(c4) VAL=0.9 RISE=1 TD=8n
+    meas tran f_s3 TRIG v(b0) VAL=0.9 FALL=1 TD=16n TARG v(s3_d) VAL=0.9 RISE=1 TD=16n
+    meas tran f_c4 TRIG v(b0) VAL=0.9 FALL=1 TD=16n TARG v(c4) VAL=0.9 FALL=1 TD=16n
+  else
+    meas tran r_s3 TRIG v(a0) VAL=0.9 RISE=1 TD=8n TARG v(s3_d) VAL=0.9 FALL=1 TD=8n
+    meas tran r_c4 TRIG v(a0) VAL=0.9 RISE=1 TD=8n TARG v(c4) VAL=0.9 RISE=1 TD=8n
+    meas tran f_s3 TRIG v(a0) VAL=0.9 FALL=1 TD=16n TARG v(s3_d) VAL=0.9 RISE=1 TD=16n
+    meas tran f_c4 TRIG v(a0) VAL=0.9 FALL=1 TD=16n TARG v(c4) VAL=0.9 FALL=1 TD=16n
+  end
+  echo "RESULT $nm rise: s3 $&r_s3 c4 $&r_c4 | fall: s3 $&f_s3 c4 $&f_c4"
+end
+.endc
+.end

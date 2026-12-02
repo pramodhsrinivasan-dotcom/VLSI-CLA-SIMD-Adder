@@ -1,0 +1,46 @@
+* SPICE3 file created from nand5.ext - technology: scmos
+
+.option scale=0.09u
+
+M1000 out c vdd vdd pfet w=20 l=2
++  ad=560 pd=176 as=480 ps=168
+M1001 out e a_42_10# Gnd nfet w=50 l=2
++  ad=600 pd=124 as=400 ps=116
+M1002 a_12_10# a gnd Gnd nfet w=50 l=2
++  ad=400 pd=116 as=400 ps=116
+M1003 vdd b out vdd pfet w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1004 a_42_10# d a_32_10# Gnd nfet w=50 l=2
++  ad=0 pd=0 as=400 ps=116
+M1005 out e vdd vdd pfet w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1006 out a vdd vdd pfet w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1007 a_32_10# c a_22_10# Gnd nfet w=50 l=2
++  ad=0 pd=0 as=400 ps=116
+M1008 vdd d out vdd pfet w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1009 a_22_10# b a_12_10# Gnd nfet w=50 l=2
++  ad=0 pd=0 as=0 ps=0
+C0 vdd e 0.11fF
+C1 out vdd 0.27fF
+C2 a vdd 0.11fF
+C3 b out 0.15fF
+C4 b a 0.07fF
+C5 b vdd 0.11fF
+C6 c out 0.15fF
+C7 c vdd 0.11fF
+C8 d e 0.07fF
+C9 out d 0.15fF
+C10 c b 0.07fF
+C11 vdd d 0.11fF
+C12 c d 0.07fF
+C13 out e 0.20fF
+C14 gnd Gnd 0.15fF
+C15 out Gnd 0.03fF
+C16 e Gnd 0.18fF
+C17 d Gnd 0.18fF
+C18 c Gnd 0.18fF
+C19 b Gnd 0.18fF
+C20 a Gnd 0.18fF
+C21 vdd Gnd 3.84fF

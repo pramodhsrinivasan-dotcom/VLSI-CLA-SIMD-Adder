@@ -1,0 +1,79 @@
+* Post-layout DFF setup and hold sweep (MAGIC-extracted dff + inv load)
+.include ../../Tech_Files/TSMC_180nm.txt
+.option scale=0.09u
+.include ../MAGIC/extracted/dff_ngspice.sp
+.include ../MAGIC/extracted/inv_ngspice.sp
+
+.param SUPPLY=1.8
+.global vdd
+Vdd vdd gnd 'SUPPLY'
+
+.param t_su = 300p
+.param t_hd = 300p
+
+Vclk clk gnd PULSE(0 'SUPPLY' 2n 50p 50p 2n 5n)
+
+* setup test: D falls t_su before the clock edge
+Vd_su d_su gnd PWL(0n 'SUPPLY' {2.0n - t_su} 'SUPPLY' {2.05n - t_su} 0 5n 0)
+Xdff_su d_su clk q_su dff_ext
+Xload_su q_su q_su_out inv_ext
+.ic v(Xdff_su.a_74_78)=0 v(q_su)=1.8
+
+* hold test: D low at the edge, rises t_hd after it
+Vd_hd d_hd gnd PWL(0n 'SUPPLY' 1n 'SUPPLY' 1.05n 0 {2.0n + t_hd} 0 {2.05n + t_hd} 'SUPPLY' 5n 'SUPPLY')
+Xdff_hd d_hd clk q_hd dff_ext
+Xload_hd q_hd q_hd_out inv_ext
+.ic v(Xdff_hd.a_74_78)=0 v(q_hd)=1.8
+
+.tran 1p 3.5n
+
+.control
+echo "--- Setup sweep (post-layout) ---"
+foreach dt 300p 200p 150p 120p 100p 90p 80p 75p 70p 65p 60p 55p 50p 45p 40p 35p 30p 25p 20p
+    alterparam t_su = $dt
+    reset
+    tran 1p 3.5n
+    meas tran tcq TRIG v(clk) VAL=0.9 RISE=1 TARG v(q_su) VAL=0.9 FALL=1
+    echo "SETUP $dt $&tcq"
+end
+alterparam t_su = 300p
+
+echo "--- Hold sweep (post-layout) ---"
+foreach dt 300p 100p 60p 50p 40p 30p 25p 20p 15p 10p 5p 0p -5p -10p -15p -20p
+    alterparam t_hd = $dt
+    reset
+    tran 1p 3.5n
+    meas tran tcqh TRIG v(clk) VAL=0.9 RISE=1 TARG v(q_hd) VAL=0.9 FALL=1
+    echo "HOLD $dt $&tcqh"
+end
+alterparam t_hd = 300p
+
+echo "--- Fine setup sweep ---"
+foreach dt 90p 89p 88p 87p 86p 85p 84p 83p 82p
+    alterparam t_su = $dt
+    reset
+    tran 1p 3.5n
+    meas tran tcq TRIG v(clk) VAL=0.9 RISE=1 TARG v(q_su) VAL=0.9 FALL=1
+    echo "SETUP $dt $&tcq"
+end
+alterparam t_su = 300p
+
+echo "--- Fine hold sweep ---"
+foreach dt 16p 15p 14p 13p 12p 11p
+    alterparam t_hd = $dt
+    reset
+    tran 1p 3.5n
+    meas tran tcqh TRIG v(clk) VAL=0.9 RISE=1 TARG v(q_hd) VAL=0.9 FALL=1
+    echo "HOLD $dt $&tcqh"
+end
+
+* waveform at the knees for the report
+alterparam t_su = 87p
+alterparam t_hd = 15p
+reset
+tran 1p 3.5n
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part5-DFF-Setup-Hold-PostLayout"
+plot v(clk) v(d_su)+2.5 v(q_su)+5.0 v(d_hd)+7.5 v(q_hd)+10.0
+.endc
+
+.end

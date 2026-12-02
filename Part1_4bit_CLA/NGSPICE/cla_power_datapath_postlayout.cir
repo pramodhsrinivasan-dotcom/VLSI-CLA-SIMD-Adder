@@ -1,0 +1,29 @@
+* POST-LAYOUT power at fmax = 0.971 GHz (Tclk = 1.03 ns), a0 toggling (extracted cla_full)
+.include ../../Tech_Files/TSMC_180nm.txt
+.include ../MAGIC/extracted/cla_full_ngspice.sp
+.param SUPPLY=1.8
+Vdd vdd 0 1.8
+* Power at fmax with a0 toggling every cycle (A = 111x, B = 0000, C0 = 1):
+* all S bits and C4 switch each cycle through the slowest path
+.param TCLK=1.03n
+Vclk clk gnd PULSE(0 'SUPPLY' 0.2n 20p 20p 'TCLK/2-20p' 'TCLK')
+Va1 a1_in gnd 'SUPPLY'
+Va2 a2_in gnd 'SUPPLY'
+Va3 a3_in gnd 'SUPPLY'
+Vb0 b0_in gnd 0
+Vb1 b1_in gnd 0
+Vb2 b2_in gnd 0
+Vb3 b3_in gnd 0
+Vc0 c0_in gnd 'SUPPLY'
+Va0 a0_in gnd PULSE(0 'SUPPLY' 0.1n 20p 20p 'TCLK-20p' '2*TCLK')
+.tran 2p 12.86n
+* 10 clock cycles after the first edge
+.meas tran i_avg AVG i(Vdd) FROM=1.230n TO=11.530n
+.meas tran p_avg AVG par('-v(vdd)*i(Vdd)') FROM=1.230n TO=11.530n
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part11-PostLayout-Power-DataPath"
+plot v(clk) v(sum0)+2.5 v(sum3)+5.0 v(cout)+7.5
+.endc
+.end
+

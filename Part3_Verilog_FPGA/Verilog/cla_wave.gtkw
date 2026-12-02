@@ -1,0 +1,43 @@
+[*] GTKWave save file for tb_wave.vcd (Part I 4-bit CLA)
+[dumpfile] "tb_wave.vcd"
+[size] 1600 900
+[pos] -1 -1
+[sst_width] 1
+[signals_width] 230
+[sst_expanded] 0
+[sst_vpaned_height] 200
+@28
+tb_wave.clk
+@200
+-Inputs
+@24
+tb_wave.a[3:0]
+tb_wave.b[3:0]
+@28
+tb_wave.c0
+@200
+-Propagate / generate
+@28
+tb_wave.p[3:0]
+tb_wave.g[3:0]
+@200
+-Carries
+@28
+tb_wave.c1
+tb_wave.c2
+tb_wave.c3
+tb_wave.cout_gate
+@200
+-Results (C4 S3..S0, decimal)
+@24
+tb_wave.expected[4:0]
+tb_wave.result_beh[4:0]
+tb_wave.result_gate[4:0]
+@28
+tb_wave.match
+@200
+-Registered: 2 clock edges later
+@24
+tb_wave.result_reg[4:0]
+[pattern_trace] 1
+[pattern_trace] 0

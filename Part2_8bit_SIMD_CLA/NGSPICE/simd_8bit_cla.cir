@@ -1,0 +1,194 @@
+* Part 2: 8-bit SIMD Reconfigurable CLA Adder
+.include ../../Tech_Files/TSMC_180nm.txt
+
+.param SUPPLY=1.8
+.param LAMBDA=0.09u
+.global vdd gnd
+
+Vdd vdd gnd 'SUPPLY'
+
+.subckt inv in out
+Mp out in vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn out in gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
+.ends inv
+
+.subckt nand2 a b out
+Mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp2 out b vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn1 out a n1 gnd CMOSN W={20*LAMBDA} L={2*LAMBDA}
+Mn2 n1 b gnd gnd CMOSN W={20*LAMBDA} L={2*LAMBDA}
+.ends nand2
+
+.subckt nand3 a b c out
+Mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp2 out b vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp3 out c vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn1 out a n1 gnd CMOSN W={30*LAMBDA} L={2*LAMBDA}
+Mn2 n1 b n2 gnd CMOSN W={30*LAMBDA} L={2*LAMBDA}
+Mn3 n2 c gnd gnd CMOSN W={30*LAMBDA} L={2*LAMBDA}
+.ends nand3
+
+.subckt nand4 a b c d out
+Mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp2 out b vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp3 out c vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp4 out d vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn1 out a n1 gnd CMOSN W={40*LAMBDA} L={2*LAMBDA}
+Mn2 n1 b n2 gnd CMOSN W={40*LAMBDA} L={2*LAMBDA}
+Mn3 n2 c n3 gnd CMOSN W={40*LAMBDA} L={2*LAMBDA}
+Mn4 n3 d gnd gnd CMOSN W={40*LAMBDA} L={2*LAMBDA}
+.ends nand4
+
+.subckt nand5 a b c d e out
+Mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp2 out b vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp3 out c vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp4 out d vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp5 out e vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn1 out a n1 gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+Mn2 n1 b n2 gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+Mn3 n2 c n3 gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+Mn4 n3 d n4 gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+Mn5 n4 e gnd gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+.ends nand5
+
+.subckt and2 a b out
+Xnand a b nand_out nand2
+Xinv nand_out out inv
+.ends and2
+
+.subckt xor2 a b out
+Xinv_a a a_bar inv
+Xinv_b b b_bar inv
+Mp1 np1 a vdd vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+Mp2 out b_bar np1 vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+Mp3 np2 a_bar vdd vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+Mp4 out b np2 vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+Mn1 out a nn1 gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+Mn2 nn1 b gnd gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+Mn3 out a_bar nn2 gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+Mn4 nn2 b_bar gnd gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+.ends xor2
+
+* Carry-gating cell: cin1 = cout0 . (~simd_mode)
+.subckt carry_gate cout0 simd_mode cin1
+Xinv_m simd_mode simd_bar inv
+Xand_g cout0 simd_bar cin1 and2
+.ends carry_gate
+
+.subckt pg_block_4bit a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 g0 g1 g2 g3
+Xxor0 a0 b0 p0 xor2
+Xand0 a0 b0 g0 and2
+Xxor1 a1 b1 p1 xor2
+Xand1 a1 b1 g1 and2
+Xxor2 a2 b2 p2 xor2
+Xand2 a2 b2 g2 and2
+Xxor3 a3 b3 p3 xor2
+Xand3 a3 b3 g3 and2
+.ends pg_block_4bit
+
+.subckt cla_gen_4bit p0 p1 p2 p3 g0 g1 g2 g3 c0 c1 c2 c3 c4
+Xinv_g0 g0 g0_bar inv
+Xinv_g1 g1 g1_bar inv
+Xinv_g2 g2 g2_bar inv
+Xinv_g3 g3 g3_bar inv
+
+Xnand_c1_1 p0 c0 t_c1_1 nand2
+Xnand_c1_out g0_bar t_c1_1 c1 nand2
+
+Xnand_c2_1 p1 g0 t_c2_1 nand2
+Xnand_c2_2 p1 p0 c0 t_c2_2 nand3
+Xnand_c2_out g1_bar t_c2_1 t_c2_2 c2 nand3
+
+Xnand_c3_1 p2 g1 t_c3_1 nand2
+Xnand_c3_2 p2 p1 g0 t_c3_2 nand3
+Xnand_c3_3 p2 p1 p0 c0 t_c3_3 nand4
+Xnand_c3_out g2_bar t_c3_1 t_c3_2 t_c3_3 c3 nand4
+
+Xnand_c4_1 p3 g2 t_c4_1 nand2
+Xnand_c4_2 p3 p2 g1 t_c4_2 nand3
+Xnand_c4_3 p3 p2 p1 g0 t_c4_3 nand4
+Xnand_c4_4 p3 p2 p1 p0 c0 t_c4_4 nand5
+Xnand_c4_out g3_bar t_c4_1 t_c4_2 t_c4_3 t_c4_4 c4 nand5
+.ends cla_gen_4bit
+
+.subckt sum_block_4bit p0 p1 p2 p3 c0 c1 c2 c3 s0 s1 s2 s3
+Xsum0 p0 c0 s0 xor2
+Xsum1 p1 c1 s1 xor2
+Xsum2 p2 c2 s2 xor2
+Xsum3 p3 c3 s3 xor2
+.ends sum_block_4bit
+
+.subckt cla_4bit a0 a1 a2 a3 b0 b1 b2 b3 c0 s0 s1 s2 s3 c4
+Xpg a0 a1 a2 a3 b0 b1 b2 b3 p0 p1 p2 p3 g0 g1 g2 g3 pg_block_4bit
+Xcla p0 p1 p2 p3 g0 g1 g2 g3 c0 c1 c2 c3 c4 cla_gen_4bit
+Xsum p0 p1 p2 p3 c0 c1 c2 c3 s0 s1 s2 s3 sum_block_4bit
+.ends cla_4bit
+
+* Two 4-bit CLAs connected via Carry-Gating Cell
+Xcla0 a0 a1 a2 a3 b0 b1 b2 b3 cin0 s0 s1 s2 s3 cout0 cla_4bit
+Xgate cout0 simd_mode cin1 carry_gate
+Xcla1 a4 a5 a6 a7 b4 b5 b6 b7 cin1 s4 s5 s6 s7 cout1 cla_4bit
+
+* 20 lambda / 10 lambda inverter loads on all outputs
+Xld0 s0 s0_l inv
+Xld1 s1 s1_l inv
+Xld2 s2 s2_l inv
+Xld3 s3 s3_l inv
+Xld4 s4 s4_l inv
+Xld5 s5 s5_l inv
+Xld6 s6 s6_l inv
+Xld7 s7 s7_l inv
+Xldc0 cout0 cout0_l inv
+Xldc1 cout1 cout1_l inv
+
+* Worst-case input vector: A = 0xFF, B = 0x00
+Va0 a0 gnd 'SUPPLY'
+Va1 a1 gnd 'SUPPLY'
+Va2 a2 gnd 'SUPPLY'
+Va3 a3 gnd 'SUPPLY'
+Va4 a4 gnd 'SUPPLY'
+Va5 a5 gnd 'SUPPLY'
+Va6 a6 gnd 'SUPPLY'
+Va7 a7 gnd 'SUPPLY'
+
+Vb0 b0 gnd 0
+Vb1 b1 gnd 0
+Vb2 b2 gnd 0
+Vb3 b3 gnd 0
+Vb4 b4 gnd 0
+Vb5 b5 gnd 0
+Vb6 b6 gnd 0
+Vb7 b7 gnd 0
+
+* 0 to 5ns: SIMD_MODE = 0 (8-bit mode)
+* 5 to 10ns: SIMD_MODE = 1 (Dual 4-bit mode)
+Vsimd simd_mode gnd PWL(0n 0 5n 0 5.05n 'SUPPLY' 10n 'SUPPLY')
+
+* cin0 toggles at 1ns (in 8-bit mode) and at 6ns (in dual 4-bit mode)
+Vcin0 cin0 gnd PULSE(0 'SUPPLY' 1n 50p 50p 1.95n 5n)
+
+.tran 2p 10n
+
+* Delay in 8-bit mode (SIMD_MODE = 0): cin0 -> s7 and cout1
+.meas tran tpd_simd_mode0_s7 TRIG v(cin0) VAL=0.9 RISE=1 TARG v(s7) VAL=0.9 FALL=1
+.meas tran tpd_simd_mode0_c8 TRIG v(cin0) VAL=0.9 RISE=1 TARG v(cout1) VAL=0.9 RISE=1
+
+* Delay in Dual 4-bit mode (SIMD_MODE = 1): cin0 -> s3 and cout0 (s7 stays 1!)
+.meas tran tpd_simd_mode1_s3 TRIG v(cin0) VAL=0.9 RISE=2 TARG v(s3) VAL=0.9 FALL=2
+.meas tran tpd_simd_mode1_c4 TRIG v(cin0) VAL=0.9 RISE=2 TARG v(cout0) VAL=0.9 RISE=2
+
+* Average power in Mode 0 (0 to 5ns) and Mode 1 (5 to 10ns)
+.meas tran i_mode0 AVG i(Vdd) FROM=0n TO=5n
+.meas tran p_simd_mode0 AVG par('-v(vdd)*i(Vdd)') FROM=0n TO=5n
+.meas tran i_mode1 AVG i(Vdd) FROM=5n TO=10n
+.meas tran p_simd_mode1 AVG par('-v(vdd)*i(Vdd)') FROM=5n TO=10n
+
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Part2-SIMD-8Bit-Adder"
+plot v(simd_mode) v(cin0)+2.5 v(cout0)+5.0 v(cin1)+7.5 v(s3)+10.0 v(s7)+12.5 v(cout1)+15.0
+.endc
+
+.end
+

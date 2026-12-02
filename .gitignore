@@ -1,0 +1,21 @@
+# simulator output
+*.vvp
+*.vcd
+*.raw
+
+# Vivado
+.Xil/
+*.jou
+*.log
+!Part3_Verilog_FPGA/Verilog/tb_selfcheck.log
+*.dcp
+*.cache/
+*.runs/
+*.hw/
+*.sim/
+*.ip_user_files/
+usage_statistics_webtalk.*
+
+# MAGIC
+*.ext
+_show.tcl

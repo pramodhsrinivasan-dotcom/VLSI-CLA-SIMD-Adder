@@ -1,0 +1,51 @@
+* POST-LAYOUT fmax with the data input a0 toggling (extracted cla_full)
+.include ../../Tech_Files/TSMC_180nm.txt
+.include ../MAGIC/extracted/cla_full_ngspice.sp
+.param SUPPLY=1.8
+Vdd vdd 0 1.8
+* a0 toggles every cycle: A = 111x, B = 0000, C0 = 1 -> result alternates 15 / 16
+* every S bit and C4 switch each cycle through the slowest path (a0 -> P0 -> C3 -> S3)
+.param TCLK=1n
+Vclk clk gnd PULSE(0 'SUPPLY' 0.2n 20p 20p 'TCLK/2-20p' 'TCLK')
+Va1 a1_in gnd 'SUPPLY'
+Va2 a2_in gnd 'SUPPLY'
+Va3 a3_in gnd 'SUPPLY'
+Vb0 b0_in gnd 0
+Vb1 b1_in gnd 0
+Vb2 b2_in gnd 0
+Vb3 b3_in gnd 0
+Vc0 c0_in gnd 'SUPPLY'
+Va0 a0_in gnd PULSE(0 'SUPPLY' 0.1n 20p 20p 'TCLK-20p' '2*TCLK')
+.tran 2p 15n
+.control
+foreach tc 0.95e-9 1.00e-9 1.05e-9 1.10e-9 1.15e-9 1.20e-9
+  alterparam TCLK = $tc
+  reset
+  let tcv = $tc
+  let tstop = 0.3e-9 + 12*tcv
+  tran 2p $&tstop
+  let errs = 0
+  let j = 3
+  while j le 11
+    let tt = 0.21e-9 + j*tcv + 0.85*tcv
+    meas tran vs3 FIND v(sum3) AT=$&tt
+    meas tran vs0 FIND v(sum0) AT=$&tt
+    meas tran vco FIND v(cout) AT=$&tt
+    let odd = j - 2*floor(j/2)
+    let e0 = 1.8*(1-odd)
+    let ec = 1.8*odd
+    if abs(vs3 - e0) > 0.9
+      let errs = errs + 1
+    end
+    if abs(vs0 - e0) > 0.9
+      let errs = errs + 1
+    end
+    if abs(vco - ec) > 0.9
+      let errs = errs + 1
+    end
+    let j = j + 1
+  end
+  echo "FMAX TCLK $tc errors $&errs"
+end
+.endc
+.end

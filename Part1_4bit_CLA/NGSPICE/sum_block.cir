@@ -1,0 +1,52 @@
+* Sum block
+.include ../../Tech_Files/TSMC_180nm.txt
+
+.param SUPPLY=1.8
+.param LAMBDA=0.09u
+.global vdd gnd
+
+Vdd vdd gnd 'SUPPLY'
+
+.subckt inv in out
+Mp out in vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn out in gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
+.ends inv
+
+.subckt xor2 p c s
+Xinv_p p p_bar inv
+Xinv_c c c_bar inv
+
+Mp1 np1 p vdd vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+Mp2 s c_bar np1 vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+Mp3 np2 p_bar vdd vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+Mp4 s c np2 vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+
+Mn1 s p nn1 gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+Mn2 nn1 c gnd gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+Mn3 s p_bar nn2 gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+Mn4 nn2 c_bar gnd gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+.ends xor2
+
+.subckt inv_load in out
+Mp out in vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn out in gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
+.ends inv_load
+
+Vp p gnd PULSE(0 'SUPPLY' 4n 50p 50p 3.95n 8n)
+Vc c gnd PULSE(0 'SUPPLY' 2n 50p 50p 1.95n 4n)
+
+Xsum p c s xor2
+Xload s s_load inv_load
+
+.tran 5p 10n
+
+.meas tran t_pd_s_lh TRIG v(c) VAL=0.9 RISE=1 TARG v(s) VAL=0.9 RISE=1
+.meas tran t_pd_s_hl TRIG v(c) VAL=0.9 RISE=2 TARG v(s) VAL=0.9 FALL=1
+
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part3-Sum"
+plot v(p) v(c)+2.5 v(s)+5.0
+.endc
+
+.end

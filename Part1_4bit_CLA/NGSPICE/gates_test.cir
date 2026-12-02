@@ -1,0 +1,97 @@
+* Truth-table test of the basic gates (schematic): a, b, c, d count through all 16 combinations
+.include ../../Tech_Files/TSMC_180nm.txt
+.param SUPPLY=1.8
+.param LAMBDA=0.09u
+.global vdd gnd
+Vdd vdd gnd 'SUPPLY'
+
+.subckt inv in out
+Mp out in vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn out in gnd gnd CMOSN W={10*LAMBDA} L={2*LAMBDA}
+.ends inv
+
+.subckt nand2 a b out
+Mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp2 out b vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn1 out a n1 gnd CMOSN W={20*LAMBDA} L={2*LAMBDA}
+Mn2 n1 b gnd gnd CMOSN W={20*LAMBDA} L={2*LAMBDA}
+.ends nand2
+
+.subckt nand3 a b c out
+Mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp2 out b vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp3 out c vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn1 out a n1 gnd CMOSN W={30*LAMBDA} L={2*LAMBDA}
+Mn2 n1 b n2 gnd CMOSN W={30*LAMBDA} L={2*LAMBDA}
+Mn3 n2 c gnd gnd CMOSN W={30*LAMBDA} L={2*LAMBDA}
+.ends nand3
+
+.subckt nand4 a b c d out
+Mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp2 out b vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp3 out c vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp4 out d vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn1 out a n1 gnd CMOSN W={40*LAMBDA} L={2*LAMBDA}
+Mn2 n1 b n2 gnd CMOSN W={40*LAMBDA} L={2*LAMBDA}
+Mn3 n2 c n3 gnd CMOSN W={40*LAMBDA} L={2*LAMBDA}
+Mn4 n3 d gnd gnd CMOSN W={40*LAMBDA} L={2*LAMBDA}
+.ends nand4
+
+.subckt nand5 a b c d e out
+Mp1 out a vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp2 out b vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp3 out c vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp4 out d vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mp5 out e vdd vdd CMOSP W={20*LAMBDA} L={2*LAMBDA}
+Mn1 out a n1 gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+Mn2 n1 b n2 gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+Mn3 n2 c n3 gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+Mn4 n3 d n4 gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+Mn5 n4 e gnd gnd CMOSN W={50*LAMBDA} L={2*LAMBDA}
+.ends nand5
+
+.subckt and2 a b out
+Xnand a b nand_out nand2
+Xinv nand_out out inv
+.ends and2
+
+.subckt xor2 a b out
+Xinv_a a a_bar inv
+Xinv_b b b_bar inv
+Mp1 np1 a vdd vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+Mp2 out b_bar np1 vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+Mp3 np2 a_bar vdd vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+Mp4 out b np2 vdd CMOSP W={24*LAMBDA} L={2*LAMBDA}
+Mn1 out a nn1 gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+Mn2 nn1 b gnd gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+Mn3 out a_bar nn2 gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+Mn4 nn2 b_bar gnd gnd CMOSN W={12*LAMBDA} L={2*LAMBDA}
+.ends xor2
+
+* 4-bit counter, 1 ns per combination (a is the LSB)
+Va a gnd PULSE(0 'SUPPLY' 1n 20p 20p 0.98n 2n)
+Vb b gnd PULSE(0 'SUPPLY' 2n 20p 20p 1.98n 4n)
+Vc c gnd PULSE(0 'SUPPLY' 4n 20p 20p 3.98n 8n)
+Vd d gnd PULSE(0 'SUPPLY' 8n 20p 20p 7.98n 16n)
+
+Xi a y_inv inv
+Xn2 a b y_nand2 nand2
+Xn3 a b c y_nand3 nand3
+Xn4 a b c d y_nand4 nand4
+Xa2 a b y_and2 and2
+Xx2 a b y_xor2 xor2
+* each output drives a 20/10 inverter
+Xl1 y_inv l1 inv
+Xl2 y_nand2 l2 inv
+Xl3 y_nand3 l3 inv
+Xl4 y_nand4 l4 inv
+Xl5 y_and2 l5 inv
+Xl6 y_xor2 l6 inv
+
+.tran 5p 16n
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part3-Gates-TruthTable"
+plot v(a) v(b)+2 v(c)+4 v(d)+6 v(y_inv)+8 v(y_nand2)+10 v(y_nand3)+12 v(y_nand4)+14 v(y_and2)+16 v(y_xor2)+18
+.endc
+.end

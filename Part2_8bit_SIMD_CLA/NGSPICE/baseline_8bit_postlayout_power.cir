@@ -1,0 +1,40 @@
+* Post-layout 10-cycle power of the baseline 8-bit adder at the same Tclk = 1.01 ns as the SIMD adder
+* A = 0xFF, B = 0x00, cin0 toggles every cycle
+.include ../../Tech_Files/TSMC_180nm.txt
+.include ../MAGIC/extracted/baseline_8bit_ngspice.sp
+.param SUPPLY=1.8
+.param TCLK=1.01n
+Vdd vdd 0 'SUPPLY'
+
+Va0 a0 0 'SUPPLY'
+Va1 a1 0 'SUPPLY'
+Va2 a2 0 'SUPPLY'
+Va3 a3 0 'SUPPLY'
+Va4 a4 0 'SUPPLY'
+Va5 a5 0 'SUPPLY'
+Va6 a6 0 'SUPPLY'
+Va7 a7 0 'SUPPLY'
+Vb0 b0 0 0
+Vb1 b1 0 0
+Vb2 b2 0 0
+Vb3 b3 0 0
+Vb4 b4 0 0
+Vb5 b5 0 0
+Vb6 b6 0 0
+Vb7 b7 0 0
+Vcin0 cin0 0 PULSE(0 'SUPPLY' 0.1n 20p 20p {TCLK-20p} {2*TCLK})
+
+.tran 2p 10.5n
+
+* 10 cycles: 0.1 ns -> 10.2 ns
+.meas tran i_avg AVG i(Vdd) FROM=0.1n TO=10.2n
+.meas tran p_avg AVG par('-v(vdd)*i(Vdd)') FROM=0.1n TO=10.2n
+.meas tran s7_min MIN v(s7) FROM=1n TO=10.2n
+.meas tran s7_max MAX v(s7) FROM=1n TO=10.2n
+
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Part2-Q4b-Baseline-PostLayout-Power"
+plot v(cin0) v(s3)+2.5 v(s7)+5 v(cout1)+7.5
+.endc
+.end

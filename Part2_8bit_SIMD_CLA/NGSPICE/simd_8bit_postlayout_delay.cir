@@ -1,0 +1,62 @@
+* Post-layout delay of the SIMD 8-bit adder (MAGIC-extracted simd_8bit, 20/10 inverter loads in layout)
+* A = 0xFF, B = 0x00, cin0 rises at 1 ns and falls at 6 ns
+.include ../../Tech_Files/TSMC_180nm.txt
+.include ../MAGIC/extracted/simd_8bit_ngspice.sp
+.param SUPPLY=1.8
+.param MODE=0
+Vdd vdd 0 'SUPPLY'
+
+Va0 a0 0 'SUPPLY'
+Va1 a1 0 'SUPPLY'
+Va2 a2 0 'SUPPLY'
+Va3 a3 0 'SUPPLY'
+Va4 a4 0 'SUPPLY'
+Va5 a5 0 'SUPPLY'
+Va6 a6 0 'SUPPLY'
+Va7 a7 0 'SUPPLY'
+Vb0 b0 0 0
+Vb1 b1 0 0
+Vb2 b2 0 0
+Vb3 b3 0 0
+Vb4 b4 0 0
+Vb5 b5 0 0
+Vb6 b6 0 0
+Vb7 b7 0 0
+Vsimd simd_mode 0 'MODE'
+Vcin0 cin0 0 PWL(0 0 1n 0 1.05n 'SUPPLY' 6n 'SUPPLY' 6.05n 0)
+
+.tran 2p 11n
+
+.control
+foreach m 0 1.8
+    alterparam MODE = $m
+    reset
+    tran 2p 11n
+    echo "=== SIMD_MODE = $m"
+    * cin0 rising: sums fall, carries rise
+    meas tran r_s3 TRIG v(cin0) VAL=0.9 RISE=1 TARG v(s3) VAL=0.9 FALL=1
+    meas tran r_c4 TRIG v(cin0) VAL=0.9 RISE=1 TARG v(cout0) VAL=0.9 RISE=1
+    meas tran r_s4 TRIG v(cin0) VAL=0.9 RISE=1 TARG v(s4) VAL=0.9 FALL=1
+    meas tran r_s7 TRIG v(cin0) VAL=0.9 RISE=1 TARG v(s7) VAL=0.9 FALL=1
+    meas tran r_c8 TRIG v(cin0) VAL=0.9 RISE=1 TARG v(cout1) VAL=0.9 RISE=1
+    * cin0 falling: sums rise, carries fall
+    meas tran f_s3 TRIG v(cin0) VAL=0.9 FALL=1 TARG v(s3) VAL=0.9 RISE=1 TD=5n
+    meas tran f_c4 TRIG v(cin0) VAL=0.9 FALL=1 TARG v(cout0) VAL=0.9 FALL=1 TD=5n
+    meas tran f_s4 TRIG v(cin0) VAL=0.9 FALL=1 TARG v(s4) VAL=0.9 RISE=1 TD=5n
+    meas tran f_s7 TRIG v(cin0) VAL=0.9 FALL=1 TARG v(s7) VAL=0.9 RISE=1 TD=5n
+    meas tran f_c8 TRIG v(cin0) VAL=0.9 FALL=1 TARG v(cout1) VAL=0.9 FALL=1 TD=5n
+    meas tran s7_min MIN v(s7) FROM=1n TO=6n
+    meas tran cin1_max MAX v(cin1) FROM=1n TO=6n
+end
+alterparam MODE = 0
+reset
+tran 2p 11n
+set curplottitle="Pramodh-Srinivasan-2025102099-Part2-Q3-SIMD-PostLayout-Mode0"
+plot v(cin0) v(cout0)+2.5 v(cin1)+5 v(s3)+7.5 v(s7)+10 v(cout1)+12.5
+alterparam MODE = 1.8
+reset
+tran 2p 11n
+set curplottitle="Pramodh-Srinivasan-2025102099-Part2-Q3-SIMD-PostLayout-Mode1"
+plot v(cin0) v(cout0)+2.5 v(cin1)+5 v(s3)+7.5 v(s7)+10 v(cout1)+12.5
+.endc
+.end

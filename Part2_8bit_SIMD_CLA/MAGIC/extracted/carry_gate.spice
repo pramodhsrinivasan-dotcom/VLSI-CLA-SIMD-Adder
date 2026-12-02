@@ -1,0 +1,36 @@
+* SPICE3 file created from carry_gate.ext - technology: scmos
+
+.option scale=0.09u
+
+M1000 simd_b simd_mode gnd Gnd nfet w=10 l=2
++  ad=120 pd=44 as=320 ps=128
+M1001 simd_b simd_mode vdd vdd pfet w=20 l=2
++  ad=240 pd=64 as=720 ps=232
+M1002 and_g/a_12_10# cout0 gnd Gnd nfet w=20 l=2
++  ad=160 pd=56 as=0 ps=0
+M1003 vdd simd_b and_g/a_12_78# vdd pfet w=20 l=2
++  ad=0 pd=0 as=160 ps=56
+M1004 cin1 and_g/a_12_78# gnd Gnd nfet w=10 l=2
++  ad=120 pd=44 as=0 ps=0
+M1005 and_g/a_12_78# cout0 vdd vdd pfet w=20 l=2
++  ad=0 pd=0 as=0 ps=0
+M1006 cin1 and_g/a_12_78# vdd vdd pfet w=20 l=2
++  ad=240 pd=64 as=0 ps=0
+M1007 and_g/a_12_78# simd_b and_g/a_12_10# Gnd nfet w=20 l=2
++  ad=240 pd=64 as=0 ps=0
+C0 simd_b simd_mode 0.06fF
+C1 simd_mode vdd 0.11fF
+C2 cin1 and_g/a_12_78# 0.03fF
+C3 simd_b cout0 0.08fF
+C4 cout0 vdd 0.11fF
+C5 simd_b vdd 0.32fF
+C6 simd_b and_g/a_12_78# 0.36fF
+C7 and_g/a_12_78# vdd 0.21fF
+C8 cin1 vdd 0.03fF
+C9 gnd Gnd 0.88fF
+C10 cin1 Gnd 0.12fF
+C11 and_g/a_12_78# Gnd 0.48fF
+C12 simd_b Gnd 1.43fF
+C13 cout0 Gnd 0.46fF
+C14 vdd Gnd 5.78fF
+C15 simd_mode Gnd 0.52fF

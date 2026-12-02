@@ -1,0 +1,30 @@
+* Post-layout simulation of TSPC D Flip-Flop using the MAGIC-extracted netlists
+* (dff.mag + inv.mag extracted with SCN6M_DEEP.09.tech27: extract all; ext2spice cthresh 0; ext2spice)
+.include ../../Tech_Files/TSMC_180nm.txt
+.option scale=0.09u
+.include ../MAGIC/extracted/dff_ngspice.sp
+.include ../MAGIC/extracted/inv_ngspice.sp
+
+.param SUPPLY=1.8
+.global vdd
+Vdd vdd gnd 'SUPPLY'
+
+Vclk clk gnd PULSE(0 'SUPPLY' 2n 50p 50p 1.95n 4n)
+Vd d gnd PWL(0n 0 1n 0 1.05n 'SUPPLY' 4n 'SUPPLY' 4.05n 0 8n 0 8.05n 'SUPPLY' 12n 'SUPPLY' 12.05n 0 16n 0)
+
+Xdff d clk q dff_ext
+Xload q q_out inv_ext
+
+.ic v(Xdff.a_74_78)=1.8 v(q)=0
+.tran 5p 16n
+
+.meas tran t_clk_q_lh_post TRIG v(clk) VAL=0.9 RISE=1 TARG v(q) VAL=0.9 RISE=1
+.meas tran t_clk_q_hl_post TRIG v(clk) VAL=0.9 RISE=2 TARG v(q) VAL=0.9 FALL=1
+
+.control
+run
+set curplottitle="Pramodh-Srinivasan-2025102099-Q1-Part5-DFF-PostLayout"
+plot v(clk) v(d)+2.5 v(q)+5.0
+.endc
+
+.end

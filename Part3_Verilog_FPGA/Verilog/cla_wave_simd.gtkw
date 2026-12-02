@@ -1,0 +1,28 @@
+[*] GTKWave save file for tb_wave_simd.vcd
+[dumpfile] "tb_wave_simd.vcd"
+[size] 1600 760
+[pos] -1 -1
+[sst_width] 1
+[signals_width] 200
+[sst_expanded] 0
+[sst_vpaned_height] 200
+@24
+tb_wave_simd.test[3:0]
+@28
+tb_wave_simd.simd_mode
+@22
+tb_wave_simd.a[7:0]
+tb_wave_simd.b[7:0]
+@28
+tb_wave_simd.cin
+@200
+-Outputs
+@22
+tb_wave_simd.sum_beh[7:0]
+tb_wave_simd.sum_gate[7:0]
+@28
+tb_wave_simd.cout0
+tb_wave_simd.cout1
+tb_wave_simd.match
+[pattern_trace] 1
+[pattern_trace] 0

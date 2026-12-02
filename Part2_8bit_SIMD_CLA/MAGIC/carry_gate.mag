@@ -1,0 +1,35 @@
+magic
+tech scmos
+timestamp 1763000000
+<< metal1 >>
+rect -24 0 -14 112
+rect 102 0 112 112
+rect -24 0 0 4
+rect 88 108 112 112
+<< metal2 >>
+rect 9 63 14 68
+rect 18 30 23 79
+rect 45 63 50 79
+rect 35 63 40 68
+rect 80 30 85 35
+<< m3contact >>
+rect 18 74 23 79
+rect 45 74 50 79
+<< metal3 >>
+rect 18 74 50 79
+use inv inv_m
+timestamp 1763000000
+transform 1 0 0 0 1 0
+box -4 -1 30 118
+use and2 and_g
+timestamp 1763000000
+transform 1 0 26 0 1 0
+box -4 -1 66 118
+<< labels >>
+rlabel metal2 9 63 14 68 0 simd_mode
+rlabel metal3 18 74 23 79 0 simd_b
+rlabel metal2 35 63 40 68 0 cout0
+rlabel metal2 80 30 85 35 0 cin1
+rlabel metal1 -24 0 -14 4 0 gnd
+rlabel metal1 102 108 112 112 0 vdd
+<< end >>
