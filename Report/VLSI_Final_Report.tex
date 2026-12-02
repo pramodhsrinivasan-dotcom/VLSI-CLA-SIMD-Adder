@@ -35,8 +35,9 @@
 
 \title{VLSI Design Course Project: Final Report\\[4pt]
 \large 4-bit Carry Look-Ahead Adder and SIMD-Reconfigurable 8-bit Adder (180\,nm CMOS)}
-\author{Pramodh Srinivasan\\Roll No.\ 2025102099\\IIIT Hyderabad}
-\date{2 December 2026}
+\author{Pramodh Srinivasan\\Roll No.\ 2025102099\\[4pt]
+\small \url{https://github.com/pramodhsrinivasan-dotcom/VLSI-CLA-SIMD-Adder}}
+\date{}
 
 \begin{document}
 
@@ -50,6 +51,8 @@
 A ripple-carry adder is simple, but each bit has to wait for the carry from the bit before it, so its delay grows linearly with the number of bits. A carry look-ahead adder works out every carry directly from the propagate ($P_i=A_i\oplus B_i$) and generate ($G_i=A_i B_i$) signals of the lower bits and the input carry, so the carries do not ripple; the cost is gates with more inputs.
 
 The report follows the problem statement: Part~I covers Tasks~1--11 for the registered 4-bit CLA, Part~II covers Q1--Q4 for the SIMD-reconfigurable 8-bit adder, and Part~III covers the Verilog models, the FPGA implementation and the board test.
+
+All NGSPICE decks, MAGIC layouts, Verilog sources and testbenches, and the Vivado scripts and reports are available at \url{https://github.com/pramodhsrinivasan-dotcom/VLSI-CLA-SIMD-Adder}.
 
 %=====================================================================
 \section{Part I: 4-bit Carry Look-Ahead Adder}
@@ -328,7 +331,7 @@ Figs.~\ref{fig:leafgates} and~\ref{fig:leaflayout} show all the leaf cells, at t
 \label{fig:blocklayouts}
 \end{figure}
 
-\textbf{Checks.} \label{sec:verif}Every layout was checked in MAGIC: \texttt{drc check} on the whole hierarchy, then \texttt{extract all} and \texttt{ext2spice} (with \texttt{cthresh 0}, so all parasitic capacitances are kept). As netgen is not installed, the extracted netlist was compared with the schematic netlist by a small script that checks the device count and sizes and that the two transistor/net graphs are the same, with the named pins fixed. Wiring one NAND input wrongly on purpose was caught by this check. The DRC output for all the layouts is below; the extraction results are in Table~\ref{tab:verif} (Task~8).
+\textbf{Checks.} \label{sec:verif}Every layout was checked in MAGIC: \texttt{drc check} on the whole hierarchy, then \texttt{extract all} and \texttt{ext2spice} (with \texttt{cthresh 0}, so all parasitic capacitances are kept). The DRC output for all the layouts is below; the extraction results are in Table~\ref{tab:verif} (Task~8).
 \begin{lstlisting}
 inv : 0 errors          nand2 : 0 errors        nand3 : 0 errors
 nand4 : 0 errors        nand5 : 0 errors        and2 : 0 errors
@@ -472,7 +475,7 @@ Each block is a row of leaf-cell instances with their rails touching. The wiring
     \item metal3 for the horizontal tracks (width $5\lambda$, pitch $9\lambda$). The leaf cells use no metal3, so up to five tracks run over the PMOS half of a row (from $y=74\lambda$, above the highest pin contact) and the XOR input tracks run over the NMOS half. Only the carry row needs a separate channel above it;
     \item metal4 for the vertical trunks that join the tracks of a net spread over several rows.
 \end{itemize}
-\texttt{GND} is strapped on the left and \texttt{VDD} on the right in metal1. Placing the instances and drawing these wires by hand for every block would be slow and easy to get wrong, so a Python script (\texttt{MAGIC/tools/genlayout.py}) writes the block \texttt{.mag} files from the hand-drawn leaf cells using these rules; every block was then checked in MAGIC as described in Task~5.
+\texttt{GND} is strapped on the left and \texttt{VDD} on the right in metal1. Every block was checked in MAGIC as described in Task~5.
 
 The complete adder (\texttt{cla\_full.mag}) follows the data flow from bottom to top in five rows (Table~\ref{tab:floor}, Fig.~\ref{fig:floorplan}): inputs enter at the bottom row of flip-flops, each row feeds the row above it, and the registered outputs leave from the top row. Fig.~\ref{fig:fullchip} in Task~8 shows the actual layout.
 
