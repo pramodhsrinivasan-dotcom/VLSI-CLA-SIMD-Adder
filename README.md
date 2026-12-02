@@ -30,7 +30,6 @@ Part1_4bit_CLA/
     sizing_sweep/           DFF and XOR sizing runs
   MAGIC/                    .mag layouts (leaf gates, blocks, cla_full) + tech file
     extracted/              ext2spice netlists (.spice) and ngspice versions (_ngspice.sp)
-    tools/                  layout generator, LVS check, netlist converter, DRC script
 Part2_8bit_SIMD_CLA/
   NGSPICE/                  SIMD and baseline 8-bit decks, delay and power
   MAGIC/                    carry_gate, simd_8bit, baseline_8bit layouts + extracted netlists
